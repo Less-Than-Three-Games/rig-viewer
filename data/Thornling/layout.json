@@ -1,0 +1,431 @@
+{
+ "version": 2,
+ "creature": "Thornling",
+ "scale": 1,
+ "sheet": {
+  "w": 3688,
+  "h": 2141
+ },
+ "cells": [
+  {
+   "file": "Parts/Body_S.png",
+   "sprite": "Body",
+   "x": 18,
+   "y": 460,
+   "w": 290,
+   "h": 329,
+   "srcW": 290,
+   "srcH": 329,
+   "pivotPx": [
+    145.0,
+    154.0
+   ]
+  },
+  {
+   "file": "Parts/Body_SE.png",
+   "sprite": "Body",
+   "x": 326,
+   "y": 460,
+   "w": 290,
+   "h": 329,
+   "srcW": 290,
+   "srcH": 329,
+   "pivotPx": [
+    145.0,
+    154.0
+   ]
+  },
+  {
+   "file": "Parts/Body_E.png",
+   "sprite": "Body",
+   "x": 634,
+   "y": 460,
+   "w": 290,
+   "h": 329,
+   "srcW": 290,
+   "srcH": 329,
+   "pivotPx": [
+    145.0,
+    154.0
+   ]
+  },
+  {
+   "file": "Parts/Body_NE.png",
+   "sprite": "Body",
+   "x": 942,
+   "y": 460,
+   "w": 290,
+   "h": 329,
+   "srcW": 290,
+   "srcH": 329,
+   "pivotPx": [
+    145.0,
+    154.0
+   ]
+  },
+  {
+   "file": "Parts/Body_N.png",
+   "sprite": "Body",
+   "x": 1250,
+   "y": 460,
+   "w": 290,
+   "h": 329,
+   "srcW": 290,
+   "srcH": 329,
+   "pivotPx": [
+    145.0,
+    154.0
+   ]
+  },
+  {
+   "file": "Parts/Screen_S.png",
+   "sprite": "Screen",
+   "x": 18,
+   "y": 917,
+   "w": 160,
+   "h": 160,
+   "srcW": 160,
+   "srcH": 160,
+   "pivotPx": [
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "file": "Parts/Screen_SE.png",
+   "sprite": "Screen",
+   "x": 266,
+   "y": 917,
+   "w": 160,
+   "h": 160,
+   "srcW": 160,
+   "srcH": 160,
+   "pivotPx": [
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "file": "Parts/Screen_E.png",
+   "sprite": "Screen",
+   "x": 514,
+   "y": 917,
+   "w": 160,
+   "h": 160,
+   "srcW": 160,
+   "srcH": 160,
+   "pivotPx": [
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "file": "Parts/Screen_NE.png",
+   "sprite": "Screen",
+   "x": 762,
+   "y": 917,
+   "w": 160,
+   "h": 160,
+   "srcW": 160,
+   "srcH": 160,
+   "pivotPx": [
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "file": "Parts/Screen_N.png",
+   "sprite": "Screen",
+   "x": 1010,
+   "y": 917,
+   "w": 160,
+   "h": 160,
+   "srcW": 160,
+   "srcH": 160,
+   "pivotPx": [
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_S_f0.png",
+   "sprite": "Lid",
+   "x": 18,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_SE_f0.png",
+   "sprite": "Lid",
+   "x": 385,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_E_f0.png",
+   "sprite": "Lid",
+   "x": 752,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_NE_f0.png",
+   "sprite": "Lid",
+   "x": 1119,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_N_f0.png",
+   "sprite": "Lid",
+   "x": 1486,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_S_f1.png",
+   "sprite": "Lid",
+   "x": 1853,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_SE_f1.png",
+   "sprite": "Lid",
+   "x": 2220,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_E_f1.png",
+   "sprite": "Lid",
+   "x": 2587,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_NE_f1.png",
+   "sprite": "Lid",
+   "x": 2954,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_N_f1.png",
+   "sprite": "Lid",
+   "x": 3321,
+   "y": 1205,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_S_f2.png",
+   "sprite": "Lid",
+   "x": 18,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_SE_f2.png",
+   "sprite": "Lid",
+   "x": 385,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_E_f2.png",
+   "sprite": "Lid",
+   "x": 752,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_NE_f2.png",
+   "sprite": "Lid",
+   "x": 1119,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_N_f2.png",
+   "sprite": "Lid",
+   "x": 1486,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_S_f3.png",
+   "sprite": "Lid",
+   "x": 1853,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_SE_f3.png",
+   "sprite": "Lid",
+   "x": 2220,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_E_f3.png",
+   "sprite": "Lid",
+   "x": 2587,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_NE_f3.png",
+   "sprite": "Lid",
+   "x": 2954,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  },
+  {
+   "file": "Parts/Lid_N_f3.png",
+   "sprite": "Lid",
+   "x": 3321,
+   "y": 1694,
+   "w": 349,
+   "h": 361,
+   "srcW": 349,
+   "srcH": 361,
+   "pivotPx": [
+    131.0,
+    218.0
+   ]
+  }
+ ]
+}

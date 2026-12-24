@@ -1,0 +1,599 @@
+{
+ "version": 2,
+ "creature": "Spintop",
+ "scale": 1,
+ "sheet": {
+  "w": 2928,
+  "h": 3813
+ },
+ "cells": [
+  {
+   "file": "Parts/Drill_f0.png",
+   "sprite": "Drill",
+   "x": 18,
+   "y": 640,
+   "w": 256,
+   "h": 253,
+   "srcW": 256,
+   "srcH": 253,
+   "pivotPx": [
+    128.0,
+    91.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Drill_f1.png",
+   "sprite": "Drill",
+   "x": 292,
+   "y": 640,
+   "w": 256,
+   "h": 253,
+   "srcW": 256,
+   "srcH": 253,
+   "pivotPx": [
+    128.0,
+    91.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Drill_f2.png",
+   "sprite": "Drill",
+   "x": 566,
+   "y": 640,
+   "w": 256,
+   "h": 253,
+   "srcW": 256,
+   "srcH": 253,
+   "pivotPx": [
+    128.0,
+    91.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Drill_f3.png",
+   "sprite": "Drill",
+   "x": 840,
+   "y": 640,
+   "w": 256,
+   "h": 253,
+   "srcW": 256,
+   "srcH": 253,
+   "pivotPx": [
+    128.0,
+    91.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_S.png",
+   "sprite": "Body",
+   "x": 18,
+   "y": 1021,
+   "w": 282,
+   "h": 217,
+   "srcW": 282,
+   "srcH": 217,
+   "pivotPx": [
+    141.0,
+    120.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_SE.png",
+   "sprite": "Body",
+   "x": 318,
+   "y": 1021,
+   "w": 282,
+   "h": 217,
+   "srcW": 282,
+   "srcH": 217,
+   "pivotPx": [
+    141.0,
+    120.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_E.png",
+   "sprite": "Body",
+   "x": 618,
+   "y": 1021,
+   "w": 282,
+   "h": 217,
+   "srcW": 282,
+   "srcH": 217,
+   "pivotPx": [
+    141.0,
+    120.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_NE.png",
+   "sprite": "Body",
+   "x": 918,
+   "y": 1021,
+   "w": 282,
+   "h": 217,
+   "srcW": 282,
+   "srcH": 217,
+   "pivotPx": [
+    141.0,
+    120.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_N.png",
+   "sprite": "Body",
+   "x": 1218,
+   "y": 1021,
+   "w": 282,
+   "h": 217,
+   "srcW": 282,
+   "srcH": 217,
+   "pivotPx": [
+    141.0,
+    120.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Head_S.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 1366,
+   "w": 137,
+   "h": 158,
+   "srcW": 137,
+   "srcH": 158,
+   "pivotPx": [
+    69.0,
+    102.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Head_SE.png",
+   "sprite": "Head",
+   "x": 266,
+   "y": 1366,
+   "w": 137,
+   "h": 158,
+   "srcW": 137,
+   "srcH": 158,
+   "pivotPx": [
+    69.0,
+    102.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Head_E.png",
+   "sprite": "Head",
+   "x": 514,
+   "y": 1366,
+   "w": 137,
+   "h": 158,
+   "srcW": 137,
+   "srcH": 158,
+   "pivotPx": [
+    69.0,
+    102.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Head_NE.png",
+   "sprite": "Head",
+   "x": 762,
+   "y": 1366,
+   "w": 137,
+   "h": 158,
+   "srcW": 137,
+   "srcH": 158,
+   "pivotPx": [
+    69.0,
+    102.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Head_N.png",
+   "sprite": "Head",
+   "x": 1010,
+   "y": 1366,
+   "w": 137,
+   "h": 158,
+   "srcW": 137,
+   "srcH": 158,
+   "pivotPx": [
+    69.0,
+    102.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Leaf_S.png",
+   "sprite": "Leaf",
+   "x": 18,
+   "y": 1652,
+   "w": 116,
+   "h": 136,
+   "srcW": 116,
+   "srcH": 136,
+   "pivotPx": [
+    63.0,
+    93.0
+   ]
+  },
+  {
+   "file": "Parts/Leaf_SE.png",
+   "sprite": "Leaf",
+   "x": 266,
+   "y": 1652,
+   "w": 116,
+   "h": 136,
+   "srcW": 116,
+   "srcH": 136,
+   "pivotPx": [
+    63.0,
+    93.0
+   ]
+  },
+  {
+   "file": "Parts/Leaf_E.png",
+   "sprite": "Leaf",
+   "x": 514,
+   "y": 1652,
+   "w": 116,
+   "h": 136,
+   "srcW": 116,
+   "srcH": 136,
+   "pivotPx": [
+    63.0,
+    93.0
+   ]
+  },
+  {
+   "file": "Parts/Leaf_NE.png",
+   "sprite": "Leaf",
+   "x": 762,
+   "y": 1652,
+   "w": 116,
+   "h": 136,
+   "srcW": 116,
+   "srcH": 136,
+   "pivotPx": [
+    63.0,
+    93.0
+   ]
+  },
+  {
+   "file": "Parts/Leaf_N.png",
+   "sprite": "Leaf",
+   "x": 1010,
+   "y": 1652,
+   "w": 116,
+   "h": 136,
+   "srcW": 116,
+   "srcH": 136,
+   "pivotPx": [
+    63.0,
+    93.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip_S.png",
+   "sprite": "LeafTip",
+   "x": 18,
+   "y": 1916,
+   "w": 214,
+   "h": 177,
+   "srcW": 214,
+   "srcH": 177,
+   "pivotPx": [
+    117.0,
+    122.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip_SE.png",
+   "sprite": "LeafTip",
+   "x": 266,
+   "y": 1916,
+   "w": 214,
+   "h": 177,
+   "srcW": 214,
+   "srcH": 177,
+   "pivotPx": [
+    117.0,
+    122.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip_E.png",
+   "sprite": "LeafTip",
+   "x": 514,
+   "y": 1916,
+   "w": 214,
+   "h": 177,
+   "srcW": 214,
+   "srcH": 177,
+   "pivotPx": [
+    117.0,
+    122.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip_NE.png",
+   "sprite": "LeafTip",
+   "x": 762,
+   "y": 1916,
+   "w": 214,
+   "h": 177,
+   "srcW": 214,
+   "srcH": 177,
+   "pivotPx": [
+    117.0,
+    122.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip_N.png",
+   "sprite": "LeafTip",
+   "x": 1010,
+   "y": 1916,
+   "w": 214,
+   "h": 177,
+   "srcW": 214,
+   "srcH": 177,
+   "pivotPx": [
+    117.0,
+    122.0
+   ]
+  },
+  {
+   "file": "Parts/Arm.png",
+   "sprite": "Arm",
+   "x": 18,
+   "y": 2221,
+   "w": 110,
+   "h": 153,
+   "srcW": 110,
+   "srcH": 153,
+   "pivotPx": [
+    55.0,
+    97.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Star.png",
+   "sprite": "Star",
+   "x": 18,
+   "y": 2502,
+   "w": 352,
+   "h": 364,
+   "srcW": 352,
+   "srcH": 364,
+   "pivotPx": [
+    176.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Star_b1.png",
+   "sprite": "Star",
+   "x": 388,
+   "y": 2502,
+   "w": 352,
+   "h": 364,
+   "srcW": 352,
+   "srcH": 364,
+   "pivotPx": [
+    176.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Star_b2.png",
+   "sprite": "Star",
+   "x": 758,
+   "y": 2502,
+   "w": 352,
+   "h": 364,
+   "srcW": 352,
+   "srcH": 364,
+   "pivotPx": [
+    176.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Star_b3.png",
+   "sprite": "Star",
+   "x": 1128,
+   "y": 2502,
+   "w": 352,
+   "h": 364,
+   "srcW": 352,
+   "srcH": 364,
+   "pivotPx": [
+    176.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Star_blur.png",
+   "sprite": "Star",
+   "x": 1498,
+   "y": 2502,
+   "w": 352,
+   "h": 364,
+   "srcW": 352,
+   "srcH": 364,
+   "pivotPx": [
+    176.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Star@Saw.png",
+   "sprite": "Star",
+   "x": 18,
+   "y": 2994,
+   "w": 320,
+   "h": 316,
+   "srcW": 320,
+   "srcH": 316,
+   "pivotPx": [
+    160.0,
+    158.0
+   ]
+  },
+  {
+   "file": "Parts/Star@Saw_blur.png",
+   "sprite": "Star",
+   "x": 356,
+   "y": 2994,
+   "w": 320,
+   "h": 316,
+   "srcW": 320,
+   "srcH": 316,
+   "pivotPx": [
+    160.0,
+    158.0
+   ]
+  },
+  {
+   "file": "Parts/Leaf@Antenna_S.png",
+   "sprite": "Leaf",
+   "x": 18,
+   "y": 3438,
+   "w": 114,
+   "h": 157,
+   "srcW": 114,
+   "srcH": 157,
+   "pivotPx": [
+    57.0,
+    105.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Leaf@Antenna_SE.png",
+   "sprite": "Leaf",
+   "x": 266,
+   "y": 3438,
+   "w": 114,
+   "h": 157,
+   "srcW": 114,
+   "srcH": 157,
+   "pivotPx": [
+    57.0,
+    105.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Leaf@Antenna_E.png",
+   "sprite": "Leaf",
+   "x": 514,
+   "y": 3438,
+   "w": 114,
+   "h": 157,
+   "srcW": 114,
+   "srcH": 157,
+   "pivotPx": [
+    57.0,
+    105.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Leaf@Antenna_NE.png",
+   "sprite": "Leaf",
+   "x": 762,
+   "y": 3438,
+   "w": 114,
+   "h": 157,
+   "srcW": 114,
+   "srcH": 157,
+   "pivotPx": [
+    57.0,
+    105.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Leaf@Antenna_N.png",
+   "sprite": "Leaf",
+   "x": 1010,
+   "y": 3438,
+   "w": 114,
+   "h": 157,
+   "srcW": 114,
+   "srcH": 157,
+   "pivotPx": [
+    57.0,
+    105.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/LeafTip@Antenna_S.png",
+   "sprite": "LeafTip",
+   "x": 18,
+   "y": 3723,
+   "w": 4,
+   "h": 4,
+   "srcW": 4,
+   "srcH": 4,
+   "pivotPx": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip@Antenna_SE.png",
+   "sprite": "LeafTip",
+   "x": 266,
+   "y": 3723,
+   "w": 4,
+   "h": 4,
+   "srcW": 4,
+   "srcH": 4,
+   "pivotPx": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip@Antenna_E.png",
+   "sprite": "LeafTip",
+   "x": 514,
+   "y": 3723,
+   "w": 4,
+   "h": 4,
+   "srcW": 4,
+   "srcH": 4,
+   "pivotPx": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip@Antenna_NE.png",
+   "sprite": "LeafTip",
+   "x": 762,
+   "y": 3723,
+   "w": 4,
+   "h": 4,
+   "srcW": 4,
+   "srcH": 4,
+   "pivotPx": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "file": "Parts/LeafTip@Antenna_N.png",
+   "sprite": "LeafTip",
+   "x": 1010,
+   "y": 3723,
+   "w": 4,
+   "h": 4,
+   "srcW": 4,
+   "srcH": 4,
+   "pivotPx": [
+    2.0,
+    2.0
+   ]
+  }
+ ]
+}

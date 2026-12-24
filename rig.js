@@ -1,0 +1,263 @@
+// The game's rig, in the browser: a port of Scripts/Rig/CreatureRig.cs (Resolve) over poses baked by
+// Tests/RigViewerExport.cs. Same axes as Unity: X and Y are the ground, up is -Z. When CreatureRig changes,
+// change this to match and run the self-check (index.html?check).
+
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const len = a => Math.hypot(a[0], a[1], a[2]);
+export const norm = a => { const l = len(a); return l > 1e-9 ? mul(a, 1 / l) : [0, 0, 0]; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const repeat = (t, l) => t - Math.floor(t / l) * l;
+const RAD = Math.PI / 180;
+
+// quaternions as [x, y, z, w]
+const qmul = (a, b) => [
+  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qrot = (q, v) => {
+  const t = mul(cross(q, v), 2);
+  return add(add(v, mul(t, q[3])), cross(q, t));
+};
+const qz = deg => [0, 0, Math.sin(deg * RAD / 2), Math.cos(deg * RAD / 2)];
+
+/** The game camera (CreatureRig.TiltedBillboard): right, up on screen, and the way it looks. */
+export function camera(elevation) {
+  const e = elevation * RAD, c = Math.cos(e) * Math.SQRT1_2;
+  const f = [c, c, Math.sin(e)], r = norm(cross([0, 0, -1], f)), u = cross(f, r);
+  return { r, u, f };
+}
+
+const VIEW_OF = [2, 3, 4, 3, 2, 1, 0, 1];                                       // 8-way facing -> drawn view
+const FLIP_OF = [false, false, false, true, true, true, false, false];          // ... and whether it is mirrored
+
+function quantise(degrees, current, hysteresis) {
+  const d = Math.abs(repeat(degrees - current * 45 + 180, 360) - 180);
+  return d <= 22.5 + hysteresis ? current : Math.round(repeat(degrees, 360) / 45) % 8;
+}
+
+// ---------------------------------------------------------------- poses
+
+function sample(track, frame, next, t) {
+  const a = track.length === 1 ? track[0] : track[frame];
+  if (track.length === 1 || t <= 0) return a;
+  const b = track[next];
+  if (typeof a === 'number') return a + (b - a) * t;
+  const out = a.map((v, i) => v + (b[i] - v) * t);
+  if (a.length === 11) {                                                          // a joint: blend the turn the short way round
+    const s = a[3] * b[3] + a[4] * b[4] + a[5] * b[5] + a[6] * b[6] < 0 ? -1 : 1;
+    let n = 0;
+    for (let i = 3; i < 7; i++) { out[i] = a[i] + (b[i] * s - a[i]) * t; n += out[i] * out[i]; }
+    for (let i = 3; i < 7; i++) out[i] /= Math.sqrt(n);
+  }
+  return out;
+}
+
+/** The pose of a clip at a time: joints, each part's hidden / alpha / frame, and spinner speeds. */
+export function poseAt(clip, time) {
+  let f = time * clip.rate;
+  f = clip.loop ? repeat(f, clip.frames) : clamp(f, 0, clip.frames - 1);
+  const i = Math.floor(f), next = clip.loop ? (i + 1) % clip.frames : Math.min(i + 1, clip.frames - 1), t = f - i;
+  return {
+    state: clip.state,
+    joints: clip.joints.map(tr => sample(tr, i, next, t)),
+    parts: clip.parts.map(tr => tr.length === 1 ? tr[0] : tr[t < 0.5 ? i : next]),
+    spin: clip.spin.map(tr => sample(tr, i, next, t)),
+  };
+}
+
+// the game's Emotion order, and the mood RigFace gives each state
+const MOOD = {
+  Angry: /^(Attack|Thrust|Flurry|Cyclone|Throw|Whirl|Chop|SparkBurst|Lunge|Cast|HeavyAttack|Charge)$/,
+  Focused: /^(ChargeUp|Dig|Shield)$/, Dizzy: /^(Stunned|Stall)$/, Dead: /^Death$/, Joy: /^Call$/, Happy: /^Run$/,
+};
+const moodOf = (emotions, st) => Math.max(0, emotions.indexOf(Object.keys(MOOD).find(k => MOOD[k].test(st)) || 'Neutral'));
+
+// ---------------------------------------------------------------- resolve
+
+export function makeState(data) {
+  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, variant: {}, face: null };
+}
+
+/**
+ * What to draw for a pose at a heading: one quad per visible part, in the order Unity draws them.
+ * A quad is { part, sprite, pos, x, y, alpha, order, nudge }: x and y are the world axes of the sprite (flips and scale in).
+ */
+export function resolve(data, pose, yaw, cam, state) {
+  const size = data.scale, turn = qz(yaw);
+  const joints = pose.joints.map(j => {
+    const q = qmul(turn, j.slice(3, 7));
+    return { pos: mul(qrot(turn, j.slice(0, 3)), size), q, scale: j.slice(7, 10), lossy: j[10] };
+  });
+  const camF = cam.f, camU = cam.u;
+  const gR = norm([cam.r[0], cam.r[1], 0]), gU = norm([cam.u[0], cam.u[1], 0]);
+  const uprightLength = Math.sqrt(Math.max(1e-4, 1 - camF[2] * camF[2]));
+  const forward = qrot(turn, [1, 0, 0]);
+
+  // a face in a hollow slides away from the camera while the lid is open (RigFaceSlide)
+  const slide = data.extras.slide;
+  if (slide && slide.joint >= 0 && slide.lid >= 0) {
+    const open = clamp(pose.joints[slide.lid][0], 0, 1);
+    if (open >= 0.001) {
+      const far = norm([camF[0], camF[1], 0]);
+      joints[slide.joint].pos = add(joints[slide.joint].pos, mul(far, slide.distance * open * size));
+    }
+  }
+
+  const jointScale = (p, j) => p.ownScale ? j.scale[0] : j.lossy;
+  const quads = [];
+
+  data.parts.forEach((p, index) => {
+    const j = joints[p.joint];
+    if (!j) return;
+    const [hidden, alpha, baked] = pose.parts[index];
+    let on = !hidden && (!p.onlyIn || pose.state === p.onlyIn);
+    let pos = j.pos, depthAt = j.pos, sprite = -1, flipX = false, flipY = false, x, y;
+    const variant = state.variant[p.set];
+    const set = variant ? variant.sprites : p.sprites;
+    let manualFrame = baked;
+    const ex = data.extras;
+    if (ex.face && p.name === ex.face.part) {
+      let f = ex.face.frames[state.face ?? moodOf(ex.face.emotions, pose.state)];
+      manualFrame = f < 0 || f === undefined ? ex.face.frames[0] : f;
+    }
+    if (ex.ball && p.name === ex.ball.part && p.frames > 1)
+      manualFrame = Math.floor(repeat(state.ballTurns * Math.max(1, ex.ball.symmetry), 1) * p.frames) % p.frames;
+
+    const spinner = p.spinner >= 0 ? { angle: state.angle[p.spinner] || 0, speed: pose.spin[p.spinner] } : null;
+
+    if (p.kind === 0) {                                                            // upright
+      const axis = mul(qrot(j.q, [0, 0, 1]), -1);
+      const flat = sub(axis, mul(camF, dot(axis, camF)));
+      const l = len(flat);
+      y = l > 1e-3 ? mul(flat, 1 / l) : camU;
+      x = norm(cross(y, camF));
+      const jx = p.scaled ? Math.max(0, jointScale(p, j)) : Math.max(0.05, j.scale[1]);
+      const jy = p.scaled ? jx : Math.max(0.05, j.scale[2]);
+      x = mul(x, size * jx);
+      y = mul(y, size * jy * clamp(l / uprightLength, 0.7, 1.12));
+      if (p.scaled && jx < 0.01) on = false;
+
+      let view = 0;
+      if (p.views > 1) {
+        const f = qrot(j.q, [1, 0, 0]);
+        const degrees = Math.atan2(f[0] * gU[0] + f[1] * gU[1], f[0] * gR[0] + f[1] * gR[1]) / RAD;
+        state.facing[index] = state.facing[index] < 0 ? Math.round(repeat(degrees, 360) / 45) % 8 : quantise(degrees, state.facing[index], 4);
+        view = VIEW_OF[state.facing[index]];
+        flipX = FLIP_OF[state.facing[index]];
+      }
+      let frame = 0;
+      if (p.frames > 1 && spinner) frame = Math.floor(repeat(spinner.angle, p.framePeriod) / p.framePeriod * p.frames) % p.frames;
+      else if (p.frames > 1) frame = clamp(manualFrame, 0, p.frames - 1);
+      const i = view * p.frames + frame;
+      sprite = i < set.length ? set[i] : set[0];
+
+      // the Thornback's ball, if drawn in one view only, is turned on screen to the way it rolls
+      if (ex.ball && p.name === ex.ball.part && p.views <= 1) {
+        const g = [Math.cos(yaw * RAD), Math.sin(yaw * RAD), 0];
+        const a = Math.atan2(dot(g, camU), dot(g, cam.r)) + Math.PI / 2;
+        x = mul(add(mul(cam.r, Math.cos(a)), mul(camU, Math.sin(a))), len(x));
+        y = mul(add(mul(cam.r, -Math.sin(a)), mul(camU, Math.cos(a))), len(y));
+      }
+    } else if (p.kind === 1) {                                                     // stretched between two joints
+      if (p.target < 0) return;
+      depthAt = joints[p.target].pos;
+      const d = sub(depthAt, pos);
+      let flat = sub(d, mul(camF, dot(d, camF))), l = len(flat);
+      if (p.hanging && !p.onlyIn) {
+        const least = 0.55 * p.naturalLength * size;
+        if (l < least) {
+          const way = slerp(mul(camU, -1), l > 1e-4 ? mul(flat, 1 / l) : mul(camU, -1), l / least);
+          flat = mul(way, least); l = least;
+        }
+      }
+      y = l > 1e-3 ? mul(flat, (p.hanging ? -1 : 1) / l) : camU;
+      x = norm(cross(y, camF));
+      const width = size * (p.scaled ? Math.max(0, jointScale(p, j)) : 1);
+      x = mul(x, width);
+      y = mul(y, Math.max(0.02, l / Math.max(0.01, p.naturalLength)));
+      if (p.scaled && width < 0.01 * size) on = false;
+      if (p.scaled && l < 0.04 * p.naturalLength) on = false;
+
+      let view = 0, flip = false;
+      if (p.hanging && p.views > 1) {
+        const degrees = Math.atan2(forward[0] * gU[0] + forward[1] * gU[1], forward[0] * gR[0] + forward[1] * gR[1]) / RAD;
+        state.facing[index] = state.facing[index] < 0 ? Math.round(repeat(degrees, 360) / 45) % 8 : quantise(degrees, state.facing[index], 4);
+        view = VIEW_OF[state.facing[index]];
+        flip = FLIP_OF[state.facing[index]];
+      }
+      const angled = view >= 1 && view <= 3;
+      const list = angled && p.mirrored !== flip && p.outer && p.outer.length === p.views ? p.outer : set;
+      if (view < list.length) sprite = list[view];
+      flipX = flip !== (p.mirrored && !angled);
+    } else {                                                                       // flat, in the joint's own plane
+      const spin = spinner ? spinner.angle : 0;
+      const q = qmul(j.q, qz(spin));
+      const grown = size * (p.scaled ? jointScale(p, j) : 1);
+      x = mul(qrot(q, [1, 0, 0]), grown);
+      y = mul(qrot(q, [0, 1, 0]), grown);
+      const blurSprite = variant ? variant.blur : p.blur;
+      const blur = blurSprite >= 0 && spinner && Math.abs(spinner.speed) > p.blurAbove;
+      sprite = blur ? blurSprite : (set.length ? set[0] : -1);
+      if (!blur && !variant && spinner && p.bend.length) {
+        const f = Math.abs(spinner.speed) / Math.max(1, p.blurAbove);
+        const level = Math.min(p.bend.length, Math.floor(f * (p.bend.length + 1)));
+        if (level > 0) sprite = p.bend[level - 1];
+        flipX = spinner.speed < 0;
+      }
+      flipY = p.mirrored;
+    }
+
+    if (p.depthSorted && p.depthFrom >= 0) depthAt = joints[p.depthFrom].pos;
+    else if (p.depthSorted && p.limb >= 0) depthAt = joints[p.limb].pos;
+    let order = p.order;
+    if (p.depthSorted) {
+      let depth = depthAt[0] * gU[0] + depthAt[1] * gU[1];                          // above 0 = farther than the body
+      depth -= p.liftNear * (0 - depthAt[2]);
+      if (Math.abs(depth) > 0.025 * size) state.far[index] = depth > 0;
+      else if (p.levelNear) state.far[index] = false;
+      if (p.onBack) {
+        const at = mul(pose.joints[p.joint].slice(0, 3), 1);
+        if (at[0] < 0 && Math.hypot(at[0], at[1]) < 0.4) {
+          const f = norm([forward[0], forward[1], 0]);
+          const away = f[0] * gU[0] + f[1] * gU[1];
+          if (Math.abs(away - 0.4) > 0.04) state.far[index] = away < 0.4;
+        }
+      }
+      const far = state.far[index];
+      order = p.keepOrder ? p.depthBias + (far ? -p.farKeep : 50) + p.order
+        : p.limb >= 0 ? p.depthBias + p.order - (far ? p.limbSpan : 0)
+          : p.depthBias + (far ? -p.order : p.order);
+    }
+
+    if (!on || sprite < 0) return;
+    if (flipX) x = mul(x, -1);
+    if (flipY) y = mul(y, -1);
+    quads.push({
+      part: index, sprite, pos, x, y, flipX, flipY, alpha, order,
+      nudge: order * 0.001 + (state.far[index] ? 0 : p.depthPull),
+    });
+  });
+
+  quads.sort((a, b) => a.order - b.order || dot(b.pos, camF) - dot(a.pos, camF));
+  return quads;
+}
+
+function slerp(a, b, t) {
+  const c = clamp(dot(a, b), -1, 1), angle = Math.acos(c) * clamp(t, 0, 1);
+  let side = sub(b, mul(a, c));
+  if (len(side) < 1e-6) return a;
+  side = norm(side);
+  return add(mul(a, Math.cos(angle)), mul(side, Math.sin(angle)));
+}
+
+/** Moves spinners and the rolling ball on by dt seconds. */
+export function advance(data, pose, state, dt) {
+  pose.spin.forEach((speed, i) => { state.angle[i] = repeat((state.angle[i] || 0) + speed * dt, 36000); });
+  const ball = data.extras.ball;
+  if (ball && /^Roll$/.test(pose.state)) state.ballTurns += 3.5 * dt / (2 * Math.PI * ball.radius * data.scale);
+}

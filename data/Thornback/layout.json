@@ -1,0 +1,641 @@
+{
+ "version": 2,
+ "creature": "Thornback",
+ "scale": 2,
+ "sheet": {
+  "w": 3825,
+  "h": 7429
+ },
+ "cells": [
+  {
+   "file": "Parts/Ball_f0.png",
+   "sprite": "Ball",
+   "x": 18,
+   "y": 845,
+   "w": 532,
+   "h": 528,
+   "srcW": 266,
+   "srcH": 264,
+   "pivotPx": [
+    266.0,
+    264.0
+   ]
+  },
+  {
+   "file": "Parts/Ball_f1.png",
+   "sprite": "Ball",
+   "x": 568,
+   "y": 845,
+   "w": 532,
+   "h": 528,
+   "srcW": 266,
+   "srcH": 264,
+   "pivotPx": [
+    266.0,
+    264.0
+   ]
+  },
+  {
+   "file": "Parts/Ball_f2.png",
+   "sprite": "Ball",
+   "x": 1118,
+   "y": 845,
+   "w": 532,
+   "h": 528,
+   "srcW": 266,
+   "srcH": 264,
+   "pivotPx": [
+    266.0,
+    264.0
+   ]
+  },
+  {
+   "file": "Parts/Ball_f3.png",
+   "sprite": "Ball",
+   "x": 1668,
+   "y": 845,
+   "w": 532,
+   "h": 528,
+   "srcW": 266,
+   "srcH": 264,
+   "pivotPx": [
+    266.0,
+    264.0
+   ]
+  },
+  {
+   "file": "Parts/Core.png",
+   "sprite": "Core",
+   "x": 18,
+   "y": 1501,
+   "w": 424,
+   "h": 424,
+   "srcW": 212,
+   "srcH": 212,
+   "pivotPx": [
+    212.0,
+    212.0
+   ]
+  },
+  {
+   "file": "Parts/TailSeg.png",
+   "sprite": "TailSeg",
+   "x": 18,
+   "y": 2053,
+   "w": 228,
+   "h": 226,
+   "srcW": 114,
+   "srcH": 113,
+   "pivotPx": [
+    114.0,
+    136.0
+   ]
+  },
+  {
+   "file": "Parts/Body_S.png",
+   "sprite": "Body",
+   "x": 18,
+   "y": 2407,
+   "w": 498,
+   "h": 466,
+   "srcW": 249,
+   "srcH": 233,
+   "pivotPx": [
+    284.0,
+    194.0
+   ]
+  },
+  {
+   "file": "Parts/Body_SE.png",
+   "sprite": "Body",
+   "x": 534,
+   "y": 2407,
+   "w": 498,
+   "h": 466,
+   "srcW": 249,
+   "srcH": 233,
+   "pivotPx": [
+    284.0,
+    194.0
+   ]
+  },
+  {
+   "file": "Parts/Body_E.png",
+   "sprite": "Body",
+   "x": 1050,
+   "y": 2407,
+   "w": 498,
+   "h": 466,
+   "srcW": 249,
+   "srcH": 233,
+   "pivotPx": [
+    284.0,
+    194.0
+   ]
+  },
+  {
+   "file": "Parts/Body_NE.png",
+   "sprite": "Body",
+   "x": 1566,
+   "y": 2407,
+   "w": 498,
+   "h": 466,
+   "srcW": 249,
+   "srcH": 233,
+   "pivotPx": [
+    284.0,
+    194.0
+   ]
+  },
+  {
+   "file": "Parts/Body_N.png",
+   "sprite": "Body",
+   "x": 2082,
+   "y": 2407,
+   "w": 498,
+   "h": 466,
+   "srcW": 249,
+   "srcH": 233,
+   "pivotPx": [
+    284.0,
+    194.0
+   ]
+  },
+  {
+   "file": "Parts/Head_S.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 3001,
+   "w": 360,
+   "h": 346,
+   "srcW": 180,
+   "srcH": 173,
+   "pivotPx": [
+    152.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Head_SE.png",
+   "sprite": "Head",
+   "x": 396,
+   "y": 3001,
+   "w": 360,
+   "h": 346,
+   "srcW": 180,
+   "srcH": 173,
+   "pivotPx": [
+    152.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Head_E.png",
+   "sprite": "Head",
+   "x": 774,
+   "y": 3001,
+   "w": 360,
+   "h": 346,
+   "srcW": 180,
+   "srcH": 173,
+   "pivotPx": [
+    152.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Head_NE.png",
+   "sprite": "Head",
+   "x": 1152,
+   "y": 3001,
+   "w": 360,
+   "h": 346,
+   "srcW": 180,
+   "srcH": 173,
+   "pivotPx": [
+    152.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Head_N.png",
+   "sprite": "Head",
+   "x": 1530,
+   "y": 3001,
+   "w": 360,
+   "h": 346,
+   "srcW": 180,
+   "srcH": 173,
+   "pivotPx": [
+    152.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Arm.png",
+   "sprite": "Arm",
+   "x": 18,
+   "y": 3475,
+   "w": 196,
+   "h": 256,
+   "srcW": 98,
+   "srcH": 128,
+   "pivotPx": [
+    98.0,
+    158.0
+   ]
+  },
+  {
+   "file": "Parts/Hand.png",
+   "sprite": "Hand",
+   "x": 18,
+   "y": 3859,
+   "w": 192,
+   "h": 200,
+   "srcW": 96,
+   "srcH": 100,
+   "pivotPx": [
+    96.0,
+    87.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Leg.png",
+   "sprite": "Leg",
+   "x": 18,
+   "y": 4187,
+   "w": 216,
+   "h": 222,
+   "srcW": 108,
+   "srcH": 111,
+   "pivotPx": [
+    108.0,
+    140.0
+   ]
+  },
+  {
+   "file": "Parts/Foot_S.png",
+   "sprite": "Foot",
+   "x": 18,
+   "y": 4537,
+   "w": 260,
+   "h": 244,
+   "srcW": 130,
+   "srcH": 122,
+   "pivotPx": [
+    88.0,
+    108.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Foot_SE.png",
+   "sprite": "Foot",
+   "x": 296,
+   "y": 4537,
+   "w": 260,
+   "h": 244,
+   "srcW": 130,
+   "srcH": 122,
+   "pivotPx": [
+    88.0,
+    108.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Foot_E.png",
+   "sprite": "Foot",
+   "x": 574,
+   "y": 4537,
+   "w": 260,
+   "h": 244,
+   "srcW": 130,
+   "srcH": 122,
+   "pivotPx": [
+    88.0,
+    108.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Foot_NE.png",
+   "sprite": "Foot",
+   "x": 852,
+   "y": 4537,
+   "w": 260,
+   "h": 244,
+   "srcW": 130,
+   "srcH": 122,
+   "pivotPx": [
+    88.0,
+    108.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Foot_N.png",
+   "sprite": "Foot",
+   "x": 1130,
+   "y": 4537,
+   "w": 260,
+   "h": 244,
+   "srcW": 130,
+   "srcH": 122,
+   "pivotPx": [
+    88.0,
+    108.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/PlateBackSide_S.png",
+   "sprite": "PlateBackSide",
+   "x": 18,
+   "y": 4909,
+   "w": 550,
+   "h": 424,
+   "srcW": 275,
+   "srcH": 212,
+   "pivotPx": [
+    290.0,
+    138.0
+   ]
+  },
+  {
+   "file": "Parts/PlateBackSide_SE.png",
+   "sprite": "PlateBackSide",
+   "x": 586,
+   "y": 4909,
+   "w": 550,
+   "h": 424,
+   "srcW": 275,
+   "srcH": 212,
+   "pivotPx": [
+    290.0,
+    138.0
+   ]
+  },
+  {
+   "file": "Parts/PlateBackSide_E.png",
+   "sprite": "PlateBackSide",
+   "x": 1154,
+   "y": 4909,
+   "w": 550,
+   "h": 424,
+   "srcW": 275,
+   "srcH": 212,
+   "pivotPx": [
+    290.0,
+    138.0
+   ]
+  },
+  {
+   "file": "Parts/PlateBackSide_NE.png",
+   "sprite": "PlateBackSide",
+   "x": 1722,
+   "y": 4909,
+   "w": 550,
+   "h": 424,
+   "srcW": 275,
+   "srcH": 212,
+   "pivotPx": [
+    290.0,
+    138.0
+   ]
+  },
+  {
+   "file": "Parts/PlateBackSide_N.png",
+   "sprite": "PlateBackSide",
+   "x": 2290,
+   "y": 4909,
+   "w": 550,
+   "h": 424,
+   "srcW": 275,
+   "srcH": 212,
+   "pivotPx": [
+    290.0,
+    138.0
+   ]
+  },
+  {
+   "file": "Parts/PlateHeadTop.png",
+   "sprite": "PlateHeadTop",
+   "x": 18,
+   "y": 5461,
+   "w": 380,
+   "h": 260,
+   "srcW": 190,
+   "srcH": 130,
+   "pivotPx": [
+    190.0,
+    98.0
+   ]
+  },
+  {
+   "file": "Parts/PlateArmSide_S.png",
+   "sprite": "PlateArmSide",
+   "x": 18,
+   "y": 5849,
+   "w": 448,
+   "h": 448,
+   "srcW": 224,
+   "srcH": 224,
+   "pivotPx": [
+    224.0,
+    212.0
+   ]
+  },
+  {
+   "file": "Parts/PlateArmSide_SE.png",
+   "sprite": "PlateArmSide",
+   "x": 484,
+   "y": 5849,
+   "w": 448,
+   "h": 448,
+   "srcW": 224,
+   "srcH": 224,
+   "pivotPx": [
+    224.0,
+    212.0
+   ]
+  },
+  {
+   "file": "Parts/PlateArmSide_E.png",
+   "sprite": "PlateArmSide",
+   "x": 950,
+   "y": 5849,
+   "w": 448,
+   "h": 448,
+   "srcW": 224,
+   "srcH": 224,
+   "pivotPx": [
+    224.0,
+    212.0
+   ]
+  },
+  {
+   "file": "Parts/PlateArmSide_NE.png",
+   "sprite": "PlateArmSide",
+   "x": 1416,
+   "y": 5849,
+   "w": 448,
+   "h": 448,
+   "srcW": 224,
+   "srcH": 224,
+   "pivotPx": [
+    224.0,
+    212.0
+   ]
+  },
+  {
+   "file": "Parts/PlateArmSide_N.png",
+   "sprite": "PlateArmSide",
+   "x": 1882,
+   "y": 5849,
+   "w": 448,
+   "h": 448,
+   "srcW": 224,
+   "srcH": 224,
+   "pivotPx": [
+    224.0,
+    212.0
+   ]
+  },
+  {
+   "file": "Parts/PlateTailSide_S.png",
+   "sprite": "PlateTailSide",
+   "x": 18,
+   "y": 6425,
+   "w": 420,
+   "h": 412,
+   "srcW": 210,
+   "srcH": 206,
+   "pivotPx": [
+    210.0,
+    206.0
+   ]
+  },
+  {
+   "file": "Parts/PlateTailSide_SE.png",
+   "sprite": "PlateTailSide",
+   "x": 456,
+   "y": 6425,
+   "w": 420,
+   "h": 412,
+   "srcW": 210,
+   "srcH": 206,
+   "pivotPx": [
+    210.0,
+    206.0
+   ]
+  },
+  {
+   "file": "Parts/PlateTailSide_E.png",
+   "sprite": "PlateTailSide",
+   "x": 894,
+   "y": 6425,
+   "w": 420,
+   "h": 412,
+   "srcW": 210,
+   "srcH": 206,
+   "pivotPx": [
+    210.0,
+    206.0
+   ]
+  },
+  {
+   "file": "Parts/PlateTailSide_NE.png",
+   "sprite": "PlateTailSide",
+   "x": 1332,
+   "y": 6425,
+   "w": 420,
+   "h": 412,
+   "srcW": 210,
+   "srcH": 206,
+   "pivotPx": [
+    210.0,
+    206.0
+   ]
+  },
+  {
+   "file": "Parts/PlateTailSide_N.png",
+   "sprite": "PlateTailSide",
+   "x": 1770,
+   "y": 6425,
+   "w": 420,
+   "h": 412,
+   "srcW": 210,
+   "srcH": 206,
+   "pivotPx": [
+    210.0,
+    206.0
+   ]
+  },
+  {
+   "file": "Parts/PlateHeadSide_S.png",
+   "sprite": "PlateHeadSide",
+   "x": 18,
+   "y": 6965,
+   "w": 380,
+   "h": 378,
+   "srcW": 190,
+   "srcH": 189,
+   "pivotPx": [
+    190.0,
+    174.0
+   ]
+  },
+  {
+   "file": "Parts/PlateHeadSide_SE.png",
+   "sprite": "PlateHeadSide",
+   "x": 416,
+   "y": 6965,
+   "w": 380,
+   "h": 378,
+   "srcW": 190,
+   "srcH": 189,
+   "pivotPx": [
+    190.0,
+    174.0
+   ]
+  },
+  {
+   "file": "Parts/PlateHeadSide_E.png",
+   "sprite": "PlateHeadSide",
+   "x": 814,
+   "y": 6965,
+   "w": 380,
+   "h": 378,
+   "srcW": 190,
+   "srcH": 189,
+   "pivotPx": [
+    190.0,
+    174.0
+   ]
+  },
+  {
+   "file": "Parts/PlateHeadSide_NE.png",
+   "sprite": "PlateHeadSide",
+   "x": 1212,
+   "y": 6965,
+   "w": 380,
+   "h": 378,
+   "srcW": 190,
+   "srcH": 189,
+   "pivotPx": [
+    190.0,
+    174.0
+   ]
+  },
+  {
+   "file": "Parts/PlateHeadSide_N.png",
+   "sprite": "PlateHeadSide",
+   "x": 1610,
+   "y": 6965,
+   "w": 380,
+   "h": 378,
+   "srcW": 190,
+   "srcH": 189,
+   "pivotPx": [
+    190.0,
+    174.0
+   ]
+  }
+ ]
+}

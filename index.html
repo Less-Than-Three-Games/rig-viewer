@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Rig viewer</title>
+<style>
+  :root { color-scheme: dark; --bg: #15171c; --panel: #1e2129; --line: #323744; --text: #e8eaf0; --dim: #9aa0ae; --accent: #6fd3b5; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.35 system-ui, sans-serif; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  #stage { position: relative; flex: 1; min-height: 45%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #stage.grass { background: #6f9a52; }
+  #stage.stone { background: #8b8a86; }
+  #stage.dark { background: #1b1d26; }
+  #stage.light { background: #e9e6dd; }
+  #stage.checker { background: repeating-conic-gradient(#5a5d66 0 25%, #494c54 0 50%) 0 0 / 24px 24px; }
+  .chip { position: absolute; background: #000a; border-radius: 8px; padding: 5px 9px; font-size: 13px; pointer-events: none; max-width: calc(100% - 16px); }
+  #info { left: 8px; top: 8px; }
+  #labels span { position: absolute; transform: translateX(-50%); font-size: 12px; background: #0008; border-radius: 5px; padding: 0 5px; pointer-events: none; }
+  #msg { left: 8px; bottom: 8px; white-space: pre-line; pointer-events: auto; max-height: 60%; overflow: auto; }
+  #panel { background: var(--panel); border-top: 1px solid var(--line); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: 55%; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  select, button, .file { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+  select { flex: 1; min-width: 0; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .file { background: var(--accent); color: #10231d; border-color: var(--accent); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+  input[type="range"] { flex: 1; min-width: 100px; accent-color: var(--accent); }
+  input[type="file"] { display: none; }
+  #dirs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  #dirs button { padding: 6px 0; }
+  label.check { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; }
+  .dim { color: var(--dim); font-size: 13px; }
+  a { color: var(--accent); }
+  @media (min-width: 800px) and (min-height: 500px) {
+    body { flex-direction: row; }
+    #panel { width: 360px; max-height: none; border-top: 0; border-left: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="stage" class="grass">
+  <canvas id="view"></canvas>
+  <div id="labels"></div>
+  <div class="chip" id="info">Loading…</div>
+  <div class="chip" id="msg" hidden></div>
+</div>
+<div id="panel">
+  <div class="row">
+    <select id="creature" aria-label="Creature"></select>
+    <select id="clip" aria-label="Animation"></select>
+  </div>
+  <div class="row">
+    <label class="file">Load my art<input type="file" id="file" accept="image/png" multiple></label>
+    <button id="mine" aria-pressed="true" disabled>My art</button>
+    <button id="forget" disabled>Remove</button>
+    <a id="template" download>Template sheet</a>
+  </div>
+  <div class="row" id="dirs"></div>
+  <div class="row">
+    <input type="range" id="yaw" min="-180" max="180" step="1" aria-label="Turn">
+    <button id="spin" aria-pressed="false">Spin</button>
+    <button id="all" aria-pressed="false">All 8</button>
+  </div>
+  <div class="row">
+    <button id="play" aria-pressed="true">Play</button>
+    <input type="range" id="time" min="0" max="1000" value="0" aria-label="Time">
+    <select id="speed" aria-label="Speed" style="flex:0 0 76px"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option><option value="0.1">0.1×</option></select>
+  </div>
+  <div class="row">
+    <span class="dim">Zoom</span>
+    <input type="range" id="zoom" min="-100" max="200" value="0" aria-label="Zoom">
+    <button id="actual">Game size</button>
+  </div>
+  <div class="row">
+    <select id="bg" aria-label="Background"><option value="grass">Grass</option><option value="stone">Stone</option><option value="dark">Night</option><option value="light">Paper</option><option value="checker">Checker</option></select>
+    <select id="swatch" aria-label="Colours"></select>
+    <select id="face" aria-label="Face"></select>
+  </div>
+  <div class="row" id="variants"></div>
+  <div class="dim">Drag to turn, pinch to zoom, tap a part to see which box on the sheet it is. Your pictures stay on this device. Lighting is even: normal maps and jet flames are not shown.</div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+{
+ "version": 2,
+ "creature": "Flarejet",
+ "scale": 1,
+ "sheet": {
+  "w": 2498,
+  "h": 2076
+ },
+ "cells": [
+  {
+   "file": "Parts/Bomb.png",
+   "sprite": "Bomb",
+   "x": 18,
+   "y": 311,
+   "w": 124,
+   "h": 122,
+   "srcW": 124,
+   "srcH": 122,
+   "pivotPx": [
+    62.0,
+    61.0
+   ]
+  },
+  {
+   "file": "Parts/Body_S.png",
+   "sprite": "Body",
+   "x": 18,
+   "y": 561,
+   "w": 249,
+   "h": 216,
+   "srcW": 249,
+   "srcH": 216,
+   "pivotPx": [
+    117.0,
+    112.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_SE.png",
+   "sprite": "Body",
+   "x": 285,
+   "y": 561,
+   "w": 249,
+   "h": 216,
+   "srcW": 249,
+   "srcH": 216,
+   "pivotPx": [
+    117.0,
+    112.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_E.png",
+   "sprite": "Body",
+   "x": 552,
+   "y": 561,
+   "w": 249,
+   "h": 216,
+   "srcW": 249,
+   "srcH": 216,
+   "pivotPx": [
+    117.0,
+    112.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_NE.png",
+   "sprite": "Body",
+   "x": 819,
+   "y": 561,
+   "w": 249,
+   "h": 216,
+   "srcW": 249,
+   "srcH": 216,
+   "pivotPx": [
+    117.0,
+    112.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Body_N.png",
+   "sprite": "Body",
+   "x": 1086,
+   "y": 561,
+   "w": 249,
+   "h": 216,
+   "srcW": 249,
+   "srcH": 216,
+   "pivotPx": [
+    117.0,
+    112.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Guns_S.png",
+   "sprite": "Guns",
+   "x": 18,
+   "y": 905,
+   "w": 213,
+   "h": 147,
+   "srcW": 213,
+   "srcH": 147,
+   "pivotPx": [
+    88.0,
+    39.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Guns_SE.png",
+   "sprite": "Guns",
+   "x": 266,
+   "y": 905,
+   "w": 213,
+   "h": 147,
+   "srcW": 213,
+   "srcH": 147,
+   "pivotPx": [
+    88.0,
+    39.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Guns_E.png",
+   "sprite": "Guns",
+   "x": 514,
+   "y": 905,
+   "w": 213,
+   "h": 147,
+   "srcW": 213,
+   "srcH": 147,
+   "pivotPx": [
+    88.0,
+    39.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Guns_NE.png",
+   "sprite": "Guns",
+   "x": 762,
+   "y": 905,
+   "w": 213,
+   "h": 147,
+   "srcW": 213,
+   "srcH": 147,
+   "pivotPx": [
+    88.0,
+    39.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Guns_N.png",
+   "sprite": "Guns",
+   "x": 1010,
+   "y": 905,
+   "w": 213,
+   "h": 147,
+   "srcW": 213,
+   "srcH": 147,
+   "pivotPx": [
+    88.0,
+    39.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Fins_S.png",
+   "sprite": "Fins",
+   "x": 18,
+   "y": 1180,
+   "w": 271,
+   "h": 216,
+   "srcW": 271,
+   "srcH": 216,
+   "pivotPx": [
+    154.0,
+    163.0
+   ]
+  },
+  {
+   "file": "Parts/Fins_SE.png",
+   "sprite": "Fins",
+   "x": 307,
+   "y": 1180,
+   "w": 271,
+   "h": 216,
+   "srcW": 271,
+   "srcH": 216,
+   "pivotPx": [
+    154.0,
+    163.0
+   ]
+  },
+  {
+   "file": "Parts/Fins_E.png",
+   "sprite": "Fins",
+   "x": 596,
+   "y": 1180,
+   "w": 271,
+   "h": 216,
+   "srcW": 271,
+   "srcH": 216,
+   "pivotPx": [
+    154.0,
+    163.0
+   ]
+  },
+  {
+   "file": "Parts/Fins_NE.png",
+   "sprite": "Fins",
+   "x": 885,
+   "y": 1180,
+   "w": 271,
+   "h": 216,
+   "srcW": 271,
+   "srcH": 216,
+   "pivotPx": [
+    154.0,
+    163.0
+   ]
+  },
+  {
+   "file": "Parts/Fins_N.png",
+   "sprite": "Fins",
+   "x": 1174,
+   "y": 1180,
+   "w": 271,
+   "h": 216,
+   "srcW": 271,
+   "srcH": 216,
+   "pivotPx": [
+    154.0,
+    163.0
+   ]
+  },
+  {
+   "file": "Parts/Pod_S_f0.png",
+   "sprite": "Pod",
+   "x": 18,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_SE_f0.png",
+   "sprite": "Pod",
+   "x": 266,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_E_f0.png",
+   "sprite": "Pod",
+   "x": 514,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_NE_f0.png",
+   "sprite": "Pod",
+   "x": 762,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_N_f0.png",
+   "sprite": "Pod",
+   "x": 1010,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_S_f1.png",
+   "sprite": "Pod",
+   "x": 1258,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_SE_f1.png",
+   "sprite": "Pod",
+   "x": 1506,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_E_f1.png",
+   "sprite": "Pod",
+   "x": 1754,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_NE_f1.png",
+   "sprite": "Pod",
+   "x": 2002,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_N_f1.png",
+   "sprite": "Pod",
+   "x": 2250,
+   "y": 1524,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_S_f2.png",
+   "sprite": "Pod",
+   "x": 18,
+   "y": 1821,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_SE_f2.png",
+   "sprite": "Pod",
+   "x": 266,
+   "y": 1821,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_E_f2.png",
+   "sprite": "Pod",
+   "x": 514,
+   "y": 1821,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_NE_f2.png",
+   "sprite": "Pod",
+   "x": 762,
+   "y": 1821,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Pod_N_f2.png",
+   "sprite": "Pod",
+   "x": 1010,
+   "y": 1821,
+   "w": 168,
+   "h": 169,
+   "srcW": 168,
+   "srcH": 169,
+   "pivotPx": [
+    83.0,
+    85.99999999999999
+   ]
+  }
+ ]
+}

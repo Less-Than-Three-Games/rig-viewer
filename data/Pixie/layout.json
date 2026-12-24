@@ -1,0 +1,599 @@
+{
+ "version": 2,
+ "creature": "Pixie",
+ "scale": 1,
+ "sheet": {
+  "w": 2497,
+  "h": 3750
+ },
+ "cells": [
+  {
+   "file": "Parts/Pelvis_S.png",
+   "sprite": "Pelvis",
+   "x": 18,
+   "y": 686,
+   "w": 148,
+   "h": 147,
+   "srcW": 148,
+   "srcH": 147,
+   "pivotPx": [
+    74.0,
+    77.0
+   ]
+  },
+  {
+   "file": "Parts/Pelvis_SE.png",
+   "sprite": "Pelvis",
+   "x": 266,
+   "y": 686,
+   "w": 128,
+   "h": 144,
+   "srcW": 128,
+   "srcH": 144,
+   "pivotPx": [
+    62.0,
+    76.0
+   ]
+  },
+  {
+   "file": "Parts/Pelvis_E.png",
+   "sprite": "Pelvis",
+   "x": 514,
+   "y": 686,
+   "w": 125,
+   "h": 147,
+   "srcW": 125,
+   "srcH": 147,
+   "pivotPx": [
+    62.0,
+    76.0
+   ]
+  },
+  {
+   "file": "Parts/Pelvis_NE.png",
+   "sprite": "Pelvis",
+   "x": 762,
+   "y": 686,
+   "w": 126,
+   "h": 142,
+   "srcW": 126,
+   "srcH": 142,
+   "pivotPx": [
+    64.0,
+    76.0
+   ]
+  },
+  {
+   "file": "Parts/Pelvis_N.png",
+   "sprite": "Pelvis",
+   "x": 1010,
+   "y": 686,
+   "w": 136,
+   "h": 148,
+   "srcW": 136,
+   "srcH": 148,
+   "pivotPx": [
+    67.0,
+    76.0
+   ]
+  },
+  {
+   "file": "Parts/Torso_S.png",
+   "sprite": "Torso",
+   "x": 18,
+   "y": 962,
+   "w": 201,
+   "h": 151,
+   "srcW": 201,
+   "srcH": 151,
+   "pivotPx": [
+    100.0,
+    68.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Torso_SE.png",
+   "sprite": "Torso",
+   "x": 266,
+   "y": 962,
+   "w": 169,
+   "h": 156,
+   "srcW": 169,
+   "srcH": 156,
+   "pivotPx": [
+    85.0,
+    78.9382716049383
+   ]
+  },
+  {
+   "file": "Parts/Torso_E.png",
+   "sprite": "Torso",
+   "x": 514,
+   "y": 962,
+   "w": 168,
+   "h": 161,
+   "srcW": 168,
+   "srcH": 161,
+   "pivotPx": [
+    84.0,
+    79.93827160493831
+   ]
+  },
+  {
+   "file": "Parts/Torso_NE.png",
+   "sprite": "Torso",
+   "x": 762,
+   "y": 962,
+   "w": 170,
+   "h": 156,
+   "srcW": 170,
+   "srcH": 156,
+   "pivotPx": [
+    84.0,
+    78.9382716049383
+   ]
+  },
+  {
+   "file": "Parts/Torso_N.png",
+   "sprite": "Torso",
+   "x": 1010,
+   "y": 962,
+   "w": 192,
+   "h": 162,
+   "srcW": 192,
+   "srcH": 162,
+   "pivotPx": [
+    95.0,
+    82.9382716049383
+   ]
+  },
+  {
+   "file": "Parts/Head_S.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 1252,
+   "w": 203,
+   "h": 180,
+   "srcW": 203,
+   "srcH": 180,
+   "pivotPx": [
+    101.0,
+    94.0
+   ]
+  },
+  {
+   "file": "Parts/Head_SE.png",
+   "sprite": "Head",
+   "x": 266,
+   "y": 1252,
+   "w": 248,
+   "h": 259,
+   "srcW": 248,
+   "srcH": 259,
+   "pivotPx": [
+    124.0,
+    146.3913043478261
+   ]
+  },
+  {
+   "file": "Parts/Head_E.png",
+   "sprite": "Head",
+   "x": 532,
+   "y": 1252,
+   "w": 248,
+   "h": 259,
+   "srcW": 248,
+   "srcH": 259,
+   "pivotPx": [
+    124.0,
+    146.3913043478261
+   ]
+  },
+  {
+   "file": "Parts/Head_NE.png",
+   "sprite": "Head",
+   "x": 798,
+   "y": 1252,
+   "w": 248,
+   "h": 259,
+   "srcW": 248,
+   "srcH": 259,
+   "pivotPx": [
+    124.0,
+    146.3913043478261
+   ]
+  },
+  {
+   "file": "Parts/Head_N.png",
+   "sprite": "Head",
+   "x": 1064,
+   "y": 1252,
+   "w": 252,
+   "h": 259,
+   "srcW": 252,
+   "srcH": 259,
+   "pivotPx": [
+    124.0,
+    146.3913043478261
+   ]
+  },
+  {
+   "file": "Parts/UpperArm_S.png",
+   "sprite": "UpperArm",
+   "x": 18,
+   "y": 1639,
+   "w": 104,
+   "h": 146,
+   "srcW": 104,
+   "srcH": 146,
+   "pivotPx": [
+    49.0,
+    56.0
+   ]
+  },
+  {
+   "file": "Parts/UpperArm_SE.png",
+   "sprite": "UpperArm",
+   "x": 266,
+   "y": 1639,
+   "w": 107,
+   "h": 136,
+   "srcW": 107,
+   "srcH": 136,
+   "pivotPx": [
+    53.0,
+    63.0
+   ]
+  },
+  {
+   "file": "Parts/UpperArm_E.png",
+   "sprite": "UpperArm",
+   "x": 514,
+   "y": 1639,
+   "w": 107,
+   "h": 137,
+   "srcW": 107,
+   "srcH": 137,
+   "pivotPx": [
+    53.99999999999999,
+    63.0
+   ]
+  },
+  {
+   "file": "Parts/UpperArm_NE.png",
+   "sprite": "UpperArm",
+   "x": 762,
+   "y": 1639,
+   "w": 107,
+   "h": 134,
+   "srcW": 107,
+   "srcH": 134,
+   "pivotPx": [
+    53.99999999999999,
+    63.0
+   ]
+  },
+  {
+   "file": "Parts/UpperArm_N.png",
+   "sprite": "UpperArm",
+   "x": 1010,
+   "y": 1639,
+   "w": 107,
+   "h": 134,
+   "srcW": 107,
+   "srcH": 134,
+   "pivotPx": [
+    53.99999999999999,
+    57.999999999999986
+   ]
+  },
+  {
+   "file": "Parts/Forearm_S.png",
+   "sprite": "Forearm",
+   "x": 18,
+   "y": 1913,
+   "w": 126,
+   "h": 174,
+   "srcW": 126,
+   "srcH": 174,
+   "pivotPx": [
+    60.0,
+    60.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Forearm_SE.png",
+   "sprite": "Forearm",
+   "x": 266,
+   "y": 1913,
+   "w": 124,
+   "h": 175,
+   "srcW": 124,
+   "srcH": 175,
+   "pivotPx": [
+    62.0,
+    63.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Forearm_E.png",
+   "sprite": "Forearm",
+   "x": 514,
+   "y": 1913,
+   "w": 124,
+   "h": 176,
+   "srcW": 124,
+   "srcH": 176,
+   "pivotPx": [
+    62.0,
+    65.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Forearm_NE.png",
+   "sprite": "Forearm",
+   "x": 762,
+   "y": 1913,
+   "w": 123,
+   "h": 175,
+   "srcW": 123,
+   "srcH": 175,
+   "pivotPx": [
+    61.99999999999999,
+    63.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/Forearm_N.png",
+   "sprite": "Forearm",
+   "x": 1010,
+   "y": 1913,
+   "w": 124,
+   "h": 177,
+   "srcW": 124,
+   "srcH": 177,
+   "pivotPx": [
+    62.0,
+    66.0
+   ]
+  },
+  {
+   "file": "Parts/Thigh_S.png",
+   "sprite": "Thigh",
+   "x": 18,
+   "y": 2218,
+   "w": 125,
+   "h": 157,
+   "srcW": 125,
+   "srcH": 157,
+   "pivotPx": [
+    62.0,
+    61.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/Thigh_SE.png",
+   "sprite": "Thigh",
+   "x": 266,
+   "y": 2218,
+   "w": 124,
+   "h": 159,
+   "srcW": 124,
+   "srcH": 159,
+   "pivotPx": [
+    63.0,
+    64.0
+   ]
+  },
+  {
+   "file": "Parts/Thigh_E.png",
+   "sprite": "Thigh",
+   "x": 514,
+   "y": 2218,
+   "w": 122,
+   "h": 159,
+   "srcW": 122,
+   "srcH": 159,
+   "pivotPx": [
+    61.0,
+    68.0
+   ]
+  },
+  {
+   "file": "Parts/Thigh_NE.png",
+   "sprite": "Thigh",
+   "x": 762,
+   "y": 2218,
+   "w": 122,
+   "h": 159,
+   "srcW": 122,
+   "srcH": 159,
+   "pivotPx": [
+    61.0,
+    66.0
+   ]
+  },
+  {
+   "file": "Parts/Thigh_N.png",
+   "sprite": "Thigh",
+   "x": 1010,
+   "y": 2218,
+   "w": 124,
+   "h": 159,
+   "srcW": 124,
+   "srcH": 159,
+   "pivotPx": [
+    61.0,
+    67.0
+   ]
+  },
+  {
+   "file": "Parts/Shin_S.png",
+   "sprite": "Shin",
+   "x": 18,
+   "y": 2505,
+   "w": 138,
+   "h": 183,
+   "srcW": 138,
+   "srcH": 183,
+   "pivotPx": [
+    70.0,
+    61.999999999999986
+   ]
+  },
+  {
+   "file": "Parts/Shin_SE.png",
+   "sprite": "Shin",
+   "x": 266,
+   "y": 2505,
+   "w": 141,
+   "h": 194,
+   "srcW": 141,
+   "srcH": 194,
+   "pivotPx": [
+    71.0,
+    72.0
+   ]
+  },
+  {
+   "file": "Parts/Shin_E.png",
+   "sprite": "Shin",
+   "x": 514,
+   "y": 2505,
+   "w": 139,
+   "h": 193,
+   "srcW": 139,
+   "srcH": 193,
+   "pivotPx": [
+    69.0,
+    65.0
+   ]
+  },
+  {
+   "file": "Parts/Shin_NE.png",
+   "sprite": "Shin",
+   "x": 762,
+   "y": 2505,
+   "w": 141,
+   "h": 194,
+   "srcW": 141,
+   "srcH": 194,
+   "pivotPx": [
+    70.0,
+    72.0
+   ]
+  },
+  {
+   "file": "Parts/Shin_N.png",
+   "sprite": "Shin",
+   "x": 1010,
+   "y": 2505,
+   "w": 144,
+   "h": 186,
+   "srcW": 144,
+   "srcH": 186,
+   "pivotPx": [
+    72.0,
+    65.0
+   ]
+  },
+  {
+   "file": "Parts/WingUpper.png",
+   "sprite": "WingUpper",
+   "x": 18,
+   "y": 2827,
+   "w": 381,
+   "h": 219,
+   "srcW": 381,
+   "srcH": 219,
+   "pivotPx": [
+    52.0,
+    108.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/WingLower.png",
+   "sprite": "WingLower",
+   "x": 18,
+   "y": 3174,
+   "w": 295,
+   "h": 185,
+   "srcW": 295,
+   "srcH": 185,
+   "pivotPx": [
+    48.0,
+    93.0
+   ]
+  },
+  {
+   "file": "Parts/ForearmOut_S.png",
+   "sprite": "ForearmOut",
+   "x": 18,
+   "y": 3487,
+   "w": 126,
+   "h": 174,
+   "srcW": 126,
+   "srcH": 174,
+   "pivotPx": [
+    60.0,
+    60.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/ForearmOut_SE.png",
+   "sprite": "ForearmOut",
+   "x": 266,
+   "y": 3487,
+   "w": 124,
+   "h": 175,
+   "srcW": 124,
+   "srcH": 175,
+   "pivotPx": [
+    62.0,
+    63.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/ForearmOut_E.png",
+   "sprite": "ForearmOut",
+   "x": 514,
+   "y": 3487,
+   "w": 124,
+   "h": 176,
+   "srcW": 124,
+   "srcH": 176,
+   "pivotPx": [
+    62.0,
+    65.00000000000001
+   ]
+  },
+  {
+   "file": "Parts/ForearmOut_NE.png",
+   "sprite": "ForearmOut",
+   "x": 762,
+   "y": 3487,
+   "w": 123,
+   "h": 175,
+   "srcW": 123,
+   "srcH": 175,
+   "pivotPx": [
+    61.99999999999999,
+    63.99999999999999
+   ]
+  },
+  {
+   "file": "Parts/ForearmOut_N.png",
+   "sprite": "ForearmOut",
+   "x": 1010,
+   "y": 3487,
+   "w": 124,
+   "h": 177,
+   "srcW": 124,
+   "srcH": 177,
+   "pivotPx": [
+    62.0,
+    66.0
+   ]
+  }
+ ]
+}
