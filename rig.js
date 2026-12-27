@@ -1,6 +1,7 @@
 // The game's rig, in the browser: a port of Scripts/Rig/CreatureRig.cs (Resolve) over poses baked by
 // Tests/RigViewerExport.cs. Same axes as Unity: X and Y are the ground, up is -Z. When CreatureRig changes,
 // change this to match and run the self-check (index.html?check).
+import { tileState, advanceTiles, drawTiles } from './tiles.js';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -19,7 +20,7 @@ const qmul = (a, b) => [
   a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
   a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
   a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
-const qrot = (q, v) => {
+export const qrot = (q, v) => {
   const t = mul(cross(q, v), 2);
   return add(add(v, mul(t, q[3])), cross(q, t));
 };
@@ -63,7 +64,7 @@ export function poseAt(clip, time) {
   f = clip.loop ? repeat(f, clip.frames) : clamp(f, 0, clip.frames - 1);
   const i = Math.floor(f), next = clip.loop ? (i + 1) % clip.frames : Math.min(i + 1, clip.frames - 1), t = f - i;
   return {
-    state: clip.state,
+    state: clip.state, time, move: clip.move,
     joints: clip.joints.map(tr => sample(tr, i, next, t)),
     parts: clip.parts.map(tr => tr.length === 1 ? tr[0] : tr[t < 0.5 ? i : next]),
     spin: clip.spin.map(tr => sample(tr, i, next, t)),
@@ -72,15 +73,15 @@ export function poseAt(clip, time) {
 
 // the game's Emotion order, and the mood RigFace gives each state
 const MOOD = {
-  Angry: /^(Attack|Thrust|Flurry|Cyclone|Throw|Whirl|Chop|SparkBurst|Lunge|Cast|HeavyAttack|Charge)$/,
-  Focused: /^(ChargeUp|Dig|Shield)$/, Dizzy: /^(Stunned|Stall)$/, Dead: /^Death$/, Joy: /^Call$/, Happy: /^Run$/,
+  Angry: /^(Attack|Thrust|Flurry|Cyclone|Throw|Whirl|Chop|SparkBurst|Lunge|Cast|HeavyAttack|Charge|TailSweep|PawSlam|BrambleSlam|QuickCurl|LidBeam|LidShot|WallPush|Scatter|PanelThrow)$/,
+  Focused: /^(ChargeUp|RolloutCharge|WallHold|Dig|Shield)$/, Dizzy: /^(Stunned|Stall)$/, Dead: /^Death$/, Joy: /^(Call|JackOut|PixelFloor)$/, Happy: /^Run$/,
 };
 const moodOf = (emotions, st) => Math.max(0, emotions.indexOf(Object.keys(MOOD).find(k => MOOD[k].test(st)) || 'Neutral'));
 
 // ---------------------------------------------------------------- resolve
 
 export function makeState(data) {
-  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, variant: {}, face: null };
+  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState() };
 }
 
 /**
@@ -89,6 +90,7 @@ export function makeState(data) {
  */
 export function resolve(data, pose, yaw, cam, state) {
   const size = data.scale, turn = qz(yaw);
+  state.yaw = yaw;
   const joints = pose.joints.map(j => {
     const q = qmul(turn, j.slice(3, 7));
     return { pos: mul(qrot(turn, j.slice(0, 3)), size), q, scale: j.slice(7, 10), lossy: j[10] };
@@ -154,7 +156,8 @@ export function resolve(data, pose, yaw, cam, state) {
       if (p.frames > 1 && spinner) frame = Math.floor(repeat(spinner.angle, p.framePeriod) / p.framePeriod * p.frames) % p.frames;
       else if (p.frames > 1) frame = clamp(manualFrame, 0, p.frames - 1);
       const i = view * p.frames + frame;
-      sprite = i < set.length ? set[i] : set[0];
+      const pick = flipX && p.twin && p.twin.length === set.length && set === p.sprites ? p.twin : set;      // a pair's other side, in the mirrored views
+      sprite = i < pick.length ? pick[i] : pick[0];
 
       // the Thornback's ball, if drawn in one view only, is turned on screen to the way it rolls
       if (ex.ball && p.name === ex.ball.part && p.views <= 1) {
@@ -234,6 +237,7 @@ export function resolve(data, pose, yaw, cam, state) {
           : p.depthBias + (far ? -p.order : p.order);
     }
 
+    state.order[index] = order;
     if (!on || sprite < 0) return;
     if (flipX) x = mul(x, -1);
     if (flipY) y = mul(y, -1);
@@ -243,6 +247,7 @@ export function resolve(data, pose, yaw, cam, state) {
     });
   });
 
+  if (data.extras.tiles) quads.push(...drawTiles(data, pose, turn, cam, state.tiles, state.order));
   quads.sort((a, b) => a.order - b.order || dot(b.pos, camF) - dot(a.pos, camF));
   return quads;
 }
@@ -255,9 +260,16 @@ function slerp(a, b, t) {
   return add(mul(a, Math.cos(angle)), mul(side, Math.sin(angle)));
 }
 
-/** Moves spinners and the rolling ball on by dt seconds. */
+/** Moves spinners, the rolling ball and Fixelate's squares on by dt seconds. */
 export function advance(data, pose, state, dt) {
   pose.spin.forEach((speed, i) => { state.angle[i] = repeat((state.angle[i] || 0) + speed * dt, 36000); });
   const ball = data.extras.ball;
-  if (ball && /^Roll$/.test(pose.state)) state.ballTurns += 3.5 * dt / (2 * Math.PI * ball.radius * data.scale);
+  if (ball) {
+    if (/^(Roll|RolloutRoll)$/.test(pose.state)) state.ballTurns += 3.5 * dt / (2 * Math.PI * ball.radius * data.scale);
+    state.rev = ball.rev && pose.state === ball.rev ? Math.min(ball.revSpeed, state.rev + ball.revSpeed * dt) : 0;        // spinning on the spot, a second to full speed
+    state.ballTurns += state.rev * dt;
+    const joint = pose.joints[data.parts.find(p => p.name === ball.part)?.joint];
+    if (ball.tumble && pose.state === ball.tumble && joint && Math.abs(joint[2]) > ball.radius + 0.3) state.ballTurns += ball.revSpeed * dt;
+  }
+  if (data.extras.tiles) advanceTiles(data, pose, state.tiles, dt, state.yaw);
 }

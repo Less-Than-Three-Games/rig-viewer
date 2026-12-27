@@ -6,17 +6,18 @@ const DEPTH_RANGE = 4;          // Settings/RigSwatchDepth.mat
 const FAR = 50;                 // the depth buffer covers this far either side of the creature's feet
 
 const VERT = `#version 300 es
-in vec3 aPos; in vec2 aUv;
+in vec3 aPos; in vec2 aUv; in vec3 aTint;
 uniform vec3 uR, uU, uF; uniform vec4 uView;      // view: scale x, scale y, offset x, offset y
-out vec2 vUv; out float vDepth;
+uniform vec4 uLocal;                               // picture 0..1 -> the pattern space of rust and veins (rigLocal)
+out vec2 vUv, vLocal; out vec3 vTint; out float vDepth;
 void main() {
-  vUv = aUv; vDepth = dot(aPos, uF);
+  vUv = aUv; vTint = aTint; vLocal = aUv * uLocal.xy + uLocal.zw; vDepth = dot(aPos, uF);
   gl_Position = vec4(dot(aPos, uR) * uView.x + uView.z, dot(aPos, uU) * uView.y + uView.w, vDepth / ${FAR}.0, 1.0);
 }`;
 
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 vUv; in float vDepth; out vec4 o;
+in vec2 vUv, vLocal; in vec3 vTint; in float vDepth; out vec4 o;
 uniform sampler2D uTex, uDepth;
 uniform bool uUseDepth, uRecolor;
 uniform float uAlpha, uScale, uNudge, uTime, uOvercharge, uFlash;
@@ -63,12 +64,13 @@ void main() {
     gl_FragDepth = 0.5 + 0.5 * (vDepth + (dm - 0.5) * ${DEPTH_RANGE}.0 * uScale - uNudge) / ${FAR}.0;
   } else if (a < 0.002) discard;
   vec3 rgb = t.a > 0.0 ? t.rgb / t.a : vec3(0.0);
+  if (uRecolor) rgb = recolor(rgb);
+  rgb *= vTint;
   if (uRecolor) {
-    rgb = recolor(rgb);
     if (uOvercharge > 0.0) {
       vec3 base = rgb;
-      float pulse = 0.5 + 0.5 * sin(uTime * 5.0 + vUv.y * 6.0);
-      float spark = smoothstep(0.045, 0.0, abs(noise(vUv * 7.0 + uTime * vec2(2.1, -1.4)) - 0.5));
+      float pulse = 0.5 + 0.5 * sin(uTime * 5.0 + vLocal.y * 6.0);
+      float spark = smoothstep(0.045, 0.0, abs(noise(vLocal * 7.0 + uTime * vec2(2.1, -1.4)) - 0.5));
       float bright = dot(base, vec3(0.299, 0.587, 0.114));
       rgb += uOvercharge * a * (base * (0.2 + 0.1 * pulse) + uCharge * spark * 0.45 * smoothstep(0.2, 0.55, bright));
       rgb = min(rgb, max(base * 1.08, vec3(0.02)));
@@ -96,13 +98,14 @@ export class Renderer {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     gl.useProgram(p);
     this.u = {};
-    for (const n of ['uR', 'uU', 'uF', 'uView', 'uTex', 'uDepth', 'uUseDepth', 'uRecolor', 'uAlpha', 'uScale', 'uNudge', 'uTime', 'uOvercharge', 'uFlash',
+    for (const n of ['uLocal', 'uR', 'uU', 'uF', 'uView', 'uTex', 'uDepth', 'uUseDepth', 'uRecolor', 'uAlpha', 'uScale', 'uNudge', 'uTime', 'uOvercharge', 'uFlash',
       'uOn', 'uHue', 'uWidth', 'uShift', 'uSat', 'uVal', 'uNeutral', 'uCharge']) this.u[n] = gl.getUniformLocation(p, n);
     this.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    const aPos = gl.getAttribLocation(p, 'aPos'), aUv = gl.getAttribLocation(p, 'aUv');
-    gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 20, 0);
-    gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 20, 12);
+    const aPos = gl.getAttribLocation(p, 'aPos'), aUv = gl.getAttribLocation(p, 'aUv'), aTint = gl.getAttribLocation(p, 'aTint');
+    gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(aTint); gl.vertexAttribPointer(aTint, 3, gl.FLOAT, false, 32, 20);
     gl.uniform1i(this.u.uTex, 0);
     gl.uniform1i(this.u.uDepth, 1);
     this.gray = this.texture({ width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) }, false);
@@ -168,25 +171,28 @@ export class Renderer {
     else gl.disable(gl.DEPTH_TEST);
     gl.uniform1i(u.uUseDepth, !!look.depth);
 
-    const data = new Float32Array(30);
+    const data = new Float32Array(48).fill(1);
     for (const q of quads) {
       const sp = art.sprites[q.sprite];
       if (!sp || !sp.tex) continue;
       const x0 = -sp.px / sp.ppu, x1 = (sp.w - sp.px) / sp.ppu, y0 = -sp.py / sp.ppu, y1 = (sp.h - sp.py) / sp.ppu;
       const corner = (i, lx, ly, tu, tv) => {
         const p = add(q.pos, add(mul(q.x, lx), mul(q.y, ly)));
-        data.set([p[0], p[1], p[2], tu, tv], i * 5);
+        data.set([p[0], p[1], p[2], tu, tv], i * 8);
       };
+      if (!q.mesh) {
       corner(0, x0, y0, 0, 1); corner(1, x1, y0, 1, 1); corner(2, x1, y1, 1, 0);
       corner(3, x0, y0, 0, 1); corner(4, x1, y1, 1, 0); corner(5, x0, y1, 0, 0);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+      }
+      gl.bufferData(gl.ARRAY_BUFFER, q.mesh || data, gl.STREAM_DRAW);
+      if (q.mesh) gl.uniform4f(u.uLocal, 1, -1, 0, 1); else gl.uniform4f(u.uLocal, 2 * (x1 - x0), 2 * (y0 - y1), 2 * x0, 2 * y1);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sp.depth || this.gray);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sp.tex);
       gl.uniform1f(u.uAlpha, q.alpha);
-      gl.uniform1f(u.uScale, Math.hypot(...q.x));
-      gl.uniform1f(u.uNudge, q.nudge);
+      gl.uniform1f(u.uScale, q.mesh ? 1 : Math.hypot(...q.x));
+      gl.uniform1f(u.uNudge, q.nudge || 0);
       gl.uniform1f(u.uFlash, look.flash === q.part ? 0.45 : 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.drawArrays(gl.TRIANGLES, 0, q.mesh ? q.count : 6);
     }
   }
 }

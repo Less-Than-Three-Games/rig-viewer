@@ -146,11 +146,12 @@ function measure() {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const [, yaw] of DIRS) {
     for (const q of resolve(data, poseAt(clip, 0), yaw, cam, makeState(data))) {
+      const grow = p => { const x = dot(p, cam.r), y = dot(p, cam.u); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+      if (q.mesh) { for (let i = 0; i < q.mesh.length; i += 8) grow(q.mesh.subarray(i, i + 3)); continue; }
       const s = art.sprites[q.sprite];
       for (const lx of [-s.px / s.ppu, (s.w - s.px) / s.ppu])
         for (const ly of [-s.py / s.ppu, (s.h - s.py) / s.ppu]) {
-          const p = add(q.pos, add(mul(q.x, lx), mul(q.y, ly))), x = dot(p, cam.r), y = dot(p, cam.u);
-          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+          grow(add(q.pos, add(mul(q.x, lx), mul(q.y, ly))));
         }
     }
   }
@@ -294,6 +295,15 @@ function setZoom(z) {
   $('zoom').value = Math.round(Math.log2(app.zoom) * 100 / 1.5);
 }
 
+function inMesh(m, x, y) {
+  for (let i = 0; i < m.length; i += 24) {
+    const p = [0, 8, 16].map(k => { const v = m.subarray(i + k, i + k + 3); return [dot(v, cam.r) - x, dot(v, cam.u) - y]; });
+    const s = p.map((a, k) => { const b = p[(k + 1) % 3]; return a[0] * b[1] - a[1] * b[0]; });
+    if (s.every(v => v >= 0) || s.every(v => v <= 0)) return true;
+  }
+  return false;
+}
+
 /** Which part is under a tap: the topmost one with paint there. */
 function pick(px, py) {
   for (const { cell, view, quads } of drawn) {
@@ -301,6 +311,7 @@ function pick(px, py) {
     const sx = (px - cell.x - view.x) / view.ppu, sy = (view.y - (py - cell.y)) / view.ppu;
     for (let i = quads.length - 1; i >= 0; i--) {
       const q = quads[i], s = art.sprites[q.sprite];
+      if (q.mesh) { if (inMesh(q.mesh, sx, sy)) return q; continue; }
       const o = [dot(q.pos, cam.r), dot(q.pos, cam.u)], x = [dot(q.x, cam.r), dot(q.x, cam.u)], y = [dot(q.y, cam.r), dot(q.y, cam.u)];
       const det = x[0] * y[1] - x[1] * y[0];
       if (Math.abs(det) < 1e-6) continue;
