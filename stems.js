@@ -1,0 +1,75 @@
+// The flytrap's necks and vines: drawn once, straight, and bent along a smooth line through the rig's joints.
+// A port of Scripts/Rig/RigStems.cs; when that changes, change this to match and run the self-check (index.html?check&c=Flytrap).
+// Left out: "repeat" (a neck that comes up out of the ground in a fight), which no creature's own rig uses.
+import { add, sub, mul, dot, len, norm, qrot } from './rig.js';
+
+const Steps = 24, Over = 0.03;
+const { sin, cos, atan2, floor, max, min, abs, PI } = Math;
+const clamp = (v, a, b) => min(b, max(a, v));
+const deltaAngle = d => { d -= floor(d / (2 * PI)) * 2 * PI; return d > PI ? d - 2 * PI : d; };
+
+/** A smooth line through the points, u 0..1. */
+function along(p, u) {
+  const n = p.length;
+  let f = min(u * (n - 1), n - 1 - 1e-4);
+  const k = floor(f);
+  f -= k;
+  const b = p[k], c = p[k + 1], a = k > 0 ? p[k - 1] : sub(mul(b, 2), c), d = k + 2 < n ? p[k + 2] : sub(mul(c, 2), b);
+  return b.map((_, i) => 0.5 * (2 * b[i] + (c[i] - a[i]) * f + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * f * f + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * f * f * f));
+}
+
+/** Which way the line goes on screen at each point, the turns spread out so the drawing goes round like a hose. */
+function bearings(way, cam) {
+  let turn = [], before = 0;
+  for (let i = 0; i <= Steps; i++) {
+    const x = dot(way[i], cam.r), y = dot(way[i], cam.u);
+    let a = x * x + y * y > 1e-7 ? atan2(y, x) : i ? before : PI / 2;
+    if (i) a = before + deltaAngle(a - before);
+    turn.push(before = a);
+  }
+  for (let pass = 0; pass < 4; pass++) turn = turn.map((t, i) => 0.25 * turn[max(0, i - 1)] + 0.5 * t + 0.25 * turn[min(Steps, i + 1)]);
+  return turn;
+}
+
+/**
+ * The stems as meshes, as drawTiles gives them (tiles.js), with edge: the left and right edge points from foot to tip.
+ * joints: posed and turned to the heading. orders: each part's draw order. far: which stems stand on the far side, kept from frame to frame.
+ */
+export function drawStems(data, pose, joints, cam, far, orders) {
+  const size = data.scale, out = [], ul = Math.hypot(cam.u[0], cam.u[1]), away = [cam.u[0] / ul, cam.u[1] / ul, 0];
+  data.extras.stems.forEach((s, index) => {
+    if (s.repeat) return;
+    const part = data.parts.findIndex(p => p.name === s.part), drawing = data.parts[part], sprite = drawing.sprites[0], sp = data.sprites[sprite];
+    const through = s.through.map(i => joints[i]), last = through[through.length - 1], p = through.map(j => j.pos);
+    if (len(s.arrive) > 0) p.splice(p.length - 1, 0, add(last.pos, qrot(last.q, mul(s.arrive, last.lossy * size))));
+
+    const line = [], run = [0];
+    for (let i = 0; i <= Steps; i++) { line.push(along(p, i / Steps)); if (i) run.push(run[i - 1] + len(sub(line[i], line[i - 1]))); }
+    const way = line.map((_, i) => sub(line[min(Steps, i + 1)], line[max(0, i - 1)])), turn = bearings(way, cam);
+    const length = run[Steps] / max(1e-4, size), drawn = max(0.05, drawing.naturalLength), partly = s.fromTip && length < drawn;
+    const left = -sp.px / sp.ppu, right = (sp.w - sp.px) / sp.ppu, lowest = -sp.py / sp.ppu, highest = (sp.h - sp.py) / sp.ppu;
+
+    const edge = [], v = [];
+    for (let i = 0; i <= Steps; i++) {
+      const side = sub(mul(cam.r, sin(turn[i])), mul(cam.u, cos(turn[i]))), t = run[i] / max(1e-5, run[Steps]);
+      let at = partly ? drawn - length * (1 - t) : drawn * t, c = line[i];
+      if (i === 0 && !partly) { c = sub(c, mul(norm(way[i]), Over * size)); at -= Over; }
+      if (i === Steps) { c = add(c, mul(norm(way[i]), Over * size)); at += Over; }
+      edge.push(add(c, mul(side, left * size * s.width)), add(c, mul(side, right * size * s.width)));
+      v.push(1 - (sp.py + clamp(at, lowest, highest) * sp.ppu) / sp.h);
+    }
+
+    const depth = dot(sub(through[0].pos, [0, 0, 0]), away);
+    if (abs(depth) > 0.025 * size) far[index] = depth > 0;
+    const base = far[index] ? s.far : s.near, holds = s.holds ? data.parts.findIndex(q => q.name === s.holds) : -1;
+    const looks = qrot(last.q, [1, 0, 0]), upper = holds < 0 ? 0 : orders[holds] + (dot(norm([looks[0], looks[1], 0]), away) > 0.3 ? 2 : -1);
+    const halves = holds < 0 ? [[0, Steps, base]] : [[0, Steps / 2, base], [Steps / 2, Steps, upper]];
+    for (const [from, to, order] of halves) {
+      const mesh = [];
+      for (let i = from; i < to; i++)
+        for (const k of [0, 2, 3, 0, 3, 1]) { const n = i * 2 + k; mesh.push(...edge[n], k & 1, v[n >> 1], 1, 1, 1); }
+      out.push({ mesh: new Float32Array(mesh), count: mesh.length / 8, part, sprite, order, pos: [0, 0, 0], alpha: 1, edge });
+    }
+  });
+  return out;
+}

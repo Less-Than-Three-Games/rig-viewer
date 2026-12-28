@@ -2,6 +2,7 @@
 // Tests/RigViewerExport.cs. Same axes as Unity: X and Y are the ground, up is -Z. When CreatureRig changes,
 // change this to match and run the self-check (index.html?check).
 import { tileState, advanceTiles, drawTiles } from './tiles.js';
+import { drawStems } from './stems.js';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -73,15 +74,15 @@ export function poseAt(clip, time) {
 
 // the game's Emotion order, and the mood RigFace gives each state
 const MOOD = {
-  Angry: /^(Attack|Thrust|Flurry|Cyclone|Throw|Whirl|Chop|SparkBurst|Lunge|Cast|HeavyAttack|Charge|TailSweep|PawSlam|BrambleSlam|QuickCurl|LidBeam|LidShot|WallPush|Scatter|PanelThrow)$/,
-  Focused: /^(ChargeUp|RolloutCharge|WallHold|Dig|Shield)$/, Dizzy: /^(Stunned|Stall)$/, Dead: /^Death$/, Joy: /^(Call|JackOut|PixelFloor)$/, Happy: /^Run$/,
+  Angry: /^(Attack|Thrust|Flurry|Cyclone|Throw|Whirl|Chop|SparkBurst|Lunge|Cast|HeavyAttack|Charge|TailSweep|PawSlam|BrambleSlam|QuickCurl|LidBeam|LidShot|WallPush|Scatter|PanelThrow|JackOut)$/,
+  Focused: /^(ChargeUp|RolloutCharge|WallHold|Dig|Shield)$/, Dizzy: /^(Stunned|Stall)$/, Dead: /^Death$/, Joy: /^(Call|PixelFloor)$/, Happy: /^Run$/,
 };
 const moodOf = (emotions, st) => Math.max(0, emotions.indexOf(Object.keys(MOOD).find(k => MOOD[k].test(st)) || 'Neutral'));
 
 // ---------------------------------------------------------------- resolve
 
 export function makeState(data) {
-  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState() };
+  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [] };
 }
 
 /**
@@ -100,13 +101,30 @@ export function resolve(data, pose, yaw, cam, state) {
   const uprightLength = Math.sqrt(Math.max(1e-4, 1 - camF[2] * camF[2]));
   const forward = qrot(turn, [1, 0, 0]);
 
-  // a face in a hollow slides away from the camera while the lid is open (RigFaceSlide)
+  // a face in a hollow slides away from the camera while the lid is open; right out of the box it comes forward, clear of the lid,
+  // and side-on it turns a little toward the camera (RigFaceSlide)
   const slide = data.extras.slide;
   if (slide && slide.joint >= 0 && slide.lid >= 0) {
     const open = clamp(pose.joints[slide.lid][0], 0, 1);
     if (open >= 0.001) {
       const far = norm([camF[0], camF[1], 0]);
-      joints[slide.joint].pos = add(joints[slide.joint].pos, mul(far, slide.distance * open * size));
+      const j = joints[slide.joint], up = slide.parent >= 0 ? joints[slide.parent] : null;
+      let out = 0;
+      if (up) {
+        const grown = up.scale.map(v => up.lossy * v / up.scale[0] * size), back = [-up.q[0], -up.q[1], -up.q[2], up.q[3]];
+        const own = qrot(back, sub(j.pos, up.pos)), high = -own[2] / grown[2];                 // its height in its parent, as the clip has it
+        out = clamp((high - slide.inside) / (slide.out - slide.inside), 0, 1);
+        const ahead = qrot(up.q, [1, 0, 0]), clear = out * (1 - 0.67 * clamp(-dot(norm([ahead[0], ahead[1], 0]), far), 0, 1));
+        const local = qrot(back, mul(far, slide.distance * open * (1 - out) * size)).map((v, i) => v / grown[i]);
+        local[0] += slide.pastLid * clear;
+        local[2] = -slide.overLid * clear;
+        j.pos = add(j.pos, qrot(up.q, local.map((v, i) => v * grown[i])));
+      } else j.pos = add(j.pos, mul(far, slide.distance * open * size));
+      if (out > 0) {
+        const looks = qrot(j.q, [1, 0, 0]), off = Math.atan2(-far[0] * looks[1] + far[1] * looks[0], -far[0] * looks[0] - far[1] * looks[1]) / RAD;
+        const most = clamp(1 - Math.abs(Math.abs(off) - 90) / 45, 0, 1);
+        j.q = qmul(qz(-(off < 0 ? -1 : 1) * slide.sideTurn * most * out), j.q);
+      }
     }
   }
 
@@ -123,9 +141,12 @@ export function resolve(data, pose, yaw, cam, state) {
     const set = variant ? variant.sprites : p.sprites;
     let manualFrame = baked;
     const ex = data.extras;
-    if (ex.face && p.name === ex.face.part) {
-      let f = ex.face.frames[state.face ?? moodOf(ex.face.emotions, pose.state)];
-      manualFrame = f < 0 || f === undefined ? ex.face.frames[0] : f;
+    const face = ex.face && (ex.faces || [ex.face]).find(f => f.part === p.name);
+    if (face) {
+      let e = state.face;                                                           // one picked by hand is shown as it is
+      if (e === null) { e = moodOf(ex.face.emotions, pose.state); e = face.feels?.[e] ?? e; }      // a temper of its own (the flytrap's two heads)
+      const f = face.frames[e];
+      manualFrame = f < 0 || f === undefined ? face.frames[0] : f;
     }
     if (ex.ball && p.name === ex.ball.part && p.frames > 1)
       manualFrame = Math.floor(repeat(state.ballTurns * Math.max(1, ex.ball.symmetry), 1) * p.frames) % p.frames;
@@ -248,6 +269,7 @@ export function resolve(data, pose, yaw, cam, state) {
   });
 
   if (data.extras.tiles) quads.push(...drawTiles(data, pose, turn, cam, state.tiles, state.order));
+  if (data.extras.stems) quads.push(...drawStems(data, pose, joints, cam, state.stems, state.order));
   quads.sort((a, b) => a.order - b.order || dot(b.pos, camF) - dot(a.pos, camF));
   return quads;
 }
