@@ -4,7 +4,7 @@
  "scale": 1,
  "sheet": {
   "w": 2928,
-  "h": 3813
+  "h": 4415
  },
  "cells": [
   {
@@ -594,6 +594,47 @@
     2.0,
     2.0
    ]
+  },
+  {
+   "file": "Parts/Star@Shape3.png",
+   "sprite": "Star",
+   "x": 18,
+   "y": 3877,
+   "w": 474,
+   "h": 474,
+   "srcW": 474,
+   "srcH": 474,
+   "pivotPx": [
+    237.0,
+    238.0
+   ],
+   "variant": "Shape3",
+   "view": "",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Star.png"
+  },
+  {
+   "file": "Parts/Star@Shape3_blur.png",
+   "sprite": "Star",
+   "x": 510,
+   "y": 3877,
+   "w": 474,
+   "h": 474,
+   "srcW": 474,
+   "srcH": 474,
+   "pivotPx": [
+    237.0,
+    238.0
+   ],
+   "variant": "Shape3",
+   "view": "",
+   "frame": 0,
+   "blur": true,
+   "like": "Parts/Star_blur.png"
   }
+ ],
+ "earlier": [
+  3813
  ]
 }

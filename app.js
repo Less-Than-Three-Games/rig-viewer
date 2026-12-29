@@ -1,6 +1,7 @@
-import { camera, poseAt, resolve, advance, makeState, add, mul, sub, dot } from './rig.js';
+import { camera, poseAt, resolve, advance, makeState, toPaint, add, mul, sub, dot } from './rig.js';
 import { Renderer } from './render.js';
 import { cutSheet, partImage, canvasFor } from './sheet.js';
+import { addShapes, fillShapes, progress, widerDepth } from './shapes.js';
 import * as store from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -33,29 +34,62 @@ async function loadArt(data, base) {
   const sprites = await Promise.all(data.sprites.map(async s => {
     const bmp = await createImageBitmap(await blobOf(base + s.file), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
     const tex = renderer.texture(bmp, true);
-    let depth = null;
+    let depth = null, depthImage = null;
     if (s.depth) {
       const d = await createImageBitmap(await blobOf(base + s.depth), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
       depth = renderer.texture(d, false);
-      d.close();
+      depthImage = d;
     }
-    return { ...s, tex, depth, image: bmp, placeholder: tex, placeholderImage: bmp };
+    return { ...s, tex, depth, image: bmp, placeholder: tex, placeholderImage: bmp, depthImage };
   }));
-  return { sprites, custom: new Map() };
+  return { sprites, custom: new Map(), saved: new Map() };       // custom: colour name ('' = its own colours) -> Map(cell -> her picture)
 }
 
 function freeArt() {
   if (!art) return;
   for (const s of art.sprites) { renderer.free(s.placeholder); renderer.free(s.depth); }
-  for (const c of art.custom.values()) renderer.free(c.tex);
+  for (const set of art.custom.values()) for (const c of set.values()) renderer.free(c.tex);
 }
 
+const colour = () => app.swatch?.name || '';
+const shortName = name => name.replace(/^.*Colour(\d+)$/, 'Colour $1');      // PixieColour2: saves hold that name, the artist only needs the number
+
+/**
+ * Her pictures for the colour picked. As in the game, a part shows them only once all of it is painted (every view and
+ * frame of the shape it wears); until then the whole part is the original, recoloured by the swatch.
+ */
 function showArt() {
+  const own = art.custom.get(''), painted = colour() ? art.custom.get(colour()) : null;
   for (const s of art.sprites) {
-    const c = app.mine ? art.custom.get(s.cell) : null;
-    s.tex = c ? c.tex : s.placeholder;
-    s.image = c ? c.image : s.placeholderImage;
+    const c = app.mine ? own?.get(s.cell) : null;
+    s.paint = app.mine ? painted?.get(s.cell) : null;
+    const from = c || (s.like === undefined ? null : s.paint);         // a new shape drawn only in this colour
+    s.tex = from ? from.tex : s.placeholder;
+    s.image = from ? from.image : s.placeholderImage;
+    if (s.like !== undefined && from && !s.depth && art.sprites[s.like].depthImage) {
+      const o = art.sprites[s.like];
+      s.depth = renderer.texture(widerDepth(o.depthImage, o.placeholderImage, o, s, canvasFor), false);
+    }
   }
+  fillShapes(app.data, cell => !!(app.mine && (own?.has(cell) || painted?.has(cell))));
+  for (const o of document.querySelectorAll('#variants option')) if (o.value) o.textContent = shapeLabel(o.dataset.part, o.value);
+}
+
+/** "Star: Shape 3 (1 of 2 drawn)": how far a shape she designs herself has come. */
+function shapeLabel(part, name) {
+  const p = progress(app.data, name);
+  return `${part}: ${name.replace(/^Shape(\d+)$/, 'shape $1')}${!p || p.done === p.of ? '' : p.done ? ` (${p.done} of ${p.of} drawn)` : ' (not drawn yet)'}`;
+}
+
+/** Which parts are drawn in the painted colour, and which are only partly painted: { painted: Set(part), partly: ['Head (2 of 5)'] }. */
+function paintState() {
+  const painted = new Set(), partly = new Map();
+  if (colour()) app.data.parts.forEach((p, i) => {
+    const need = toPaint(app.data, p, state.variant), have = need.filter(k => art.sprites[k].paint).length;
+    if (need.length && have === need.length) painted.add(i);
+    else if (have) partly.set(p.set, `${p.set} (${have} of ${need.length})`);
+  });
+  return { painted, partly: [...partly.values()] };
 }
 
 async function choose(name) {
@@ -67,6 +101,8 @@ async function choose(name) {
   const next = await loadArt(data, base);
   const sheet = data.sheet ? await json(base + 'layout.json') : null;
   if (ticket !== loading) return;
+  addShapes(data, sheet);
+  next.sprites.push(...data.sprites.slice(next.sprites.length).map(s => ({ ...s, tex: null, depth: null, image: null, placeholder: null, placeholderImage: null })));
   freeArt();
   art = next; app.data = data; layout = sheet; app.swatch = null; app.flash = -1;
   state = makeState(data);
@@ -89,7 +125,7 @@ async function choose(name) {
   setClip(have.has('Idle') ? 'Idle' : data.clips[0].state);
 
   $('swatch').innerHTML = '';
-  $('swatch').append(new Option('Own colours', ''), ...data.swatches.map((s, i) => new Option(s.name, i)));
+  $('swatch').append(new Option('Own colours', ''), ...data.swatches.map((s, i) => new Option(shortName(s.name), i)));
   const face = data.extras.face;
   $('face').hidden = !face;
   if (face) {
@@ -99,29 +135,25 @@ async function choose(name) {
   }
   const box = $('variants');
   box.innerHTML = '';
-  for (const v of data.variants) {
-    const label = document.createElement('label');
-    label.className = 'check';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = state.variant[v.set]?.name === v.name;
-    input.onchange = () => {
-      if (input.checked) wear(v.name);
-      else for (const s of [state, ...allStates]) delete s.variant[v.set];
+  for (const { sets, names } of shapes(data)) {                   // one menu for each part that comes in several shapes
+    const menu = document.createElement('select'), part = [...sets].join(' + ');
+    menu.setAttribute('aria-label', `Shape of ${part}`);
+    menu.append(new Option(`${part}: original`, ''), ...[...names].map(n => { const o = new Option('', n); o.dataset.part = part; return o; }));
+    menu.value = [...sets].map(s => state.variant[s]?.name).find(Boolean) || '';
+    menu.onchange = () => {
+      for (const s of [state, ...allStates]) for (const set of sets) delete s.variant[set];
+      if (menu.value) wear(menu.value);
     };
-    label.append(input, `${v.set}: ${v.name}`);
-    box.append(label);
+    box.append(menu);
   }
   $('template').hidden = !data.sheet;
-  $('template').href = base + 'template.png';
-  $('template').download = `${name}_template.png`;
+  templateLink();
 
   fit = measure();
   setZoom(1);
   app.mine = true;
-  const saved = await store.load(name);
+  await restore('');
   if (ticket !== loading) return;
-  if (saved?.length) await importFiles(saved, false);
   buttons();
   showArt();
   const url = new URL(location);
@@ -129,9 +161,29 @@ async function choose(name) {
   history.replaceState(null, '', url);
 }
 
+/** The sheet to draw on: each colour has a copy of its own. */
+function templateLink() {
+  const name = app.data.name, tint = app.swatch?.sheet ? `_${colour()}` : '';
+  $('template').href = `data/${name}/template${tint}.png`;
+  $('template').download = `${name}${tint}_template.png`;
+}
+
 function wear(variant) {
-  const v = app.data.variants.find(x => x.name === variant);
-  if (v) for (const s of [state, ...allStates]) s.variant[v.set] = v;
+  for (const v of app.data.variants) if (v.name === variant) for (const s of [state, ...allStates]) s.variant[v.set] = v;      // a shape can cover several sprite sets
+}
+
+/** The shapes to choose between: variants that share a sprite set are choices for the same part. */
+function shapes(data) {
+  const groups = [];
+  for (const name of new Set(data.variants.map(v => v.name))) {
+    const group = { sets: new Set(data.variants.filter(v => v.name === name).map(v => v.set)), names: new Set([name]) };
+    for (const g of groups.filter(g => [...g.sets].some(s => group.sets.has(s)))) {
+      group.sets = new Set([...g.sets, ...group.sets]); group.names = new Set([...g.names, ...group.names]);
+      groups.splice(groups.indexOf(g), 1);
+    }
+    groups.push(group);
+  }
+  return groups;
 }
 
 function setClip(name) {
@@ -161,13 +213,29 @@ function measure() {
 
 // ---------------------------------------------------------------- the artist's files
 
-async function importFiles(files, keep = true) {
-  const name = app.data.name, data = app.data, warnings = [], mine = art;
+const shelf = (name, tint) => tint ? `${name}@${tint}` : name;      // where one colour's files are kept on the device
+
+/** Brings back what she loaded before for one colour, once. */
+function restore(tint) {
+  const mine = art, name = app.data.name;
+  if (!mine.saved.has(tint)) mine.saved.set(tint, store.load(shelf(name, tint)).then(files => { if (files?.length && art === mine) return importFiles(files, false, tint); }));
+  return mine.saved.get(tint);
+}
+
+/** The pictures go to the colour picked on screen: 'tint' is its name, '' for the robot's own colours. */
+async function importFiles(files, keep = true, tint = colour()) {
+  const name = app.data.name, data = app.data, warnings = [], mine = art, sheetLayout = layout;
+  if (keep) await restore(tint);
+  if (art !== mine) return;
+  if (!mine.custom.has(tint)) mine.custom.set(tint, new Map());
+  const set = mine.custom.get(tint);
   let taken = 0;
   const put = (cell, image) => {
-    const old = mine.custom.get(cell);
+    const old = set.get(cell);
     if (old) renderer.free(old.tex);
-    mine.custom.set(cell, { tex: renderer.texture(image, true), image });
+    const alpha = new Uint8Array(image.width * image.height);         // all a tap needs of it: whole pictures would fill a phone's memory
+    for (let i = 0; i < alpha.length; i++) alpha[i] = image.data[i * 4 + 3];
+    set.set(cell, { tex: renderer.texture(image, true), image: { alpha } });
     taken++;
   };
   const used = [];
@@ -183,33 +251,40 @@ async function importFiles(files, keep = true) {
         else { put(sprite.cell, image); used.push(file); }
         continue;
       }
-      if (!layout) throw new Error(`${name} has no template sheet.`);
-      const result = await cutSheet(file, layout, (i, n) => { if (art === mine) $('info').textContent = `Cutting the sheet: ${i} of ${n}`; });
+      if (!sheetLayout) throw new Error(`${name} has no template sheet.`);
+      $('info').textContent = 'Cutting the sheet…';
+      const result = await cutSheet(file, sheetLayout);
       if (art !== mine) return;
       for (const [cell, image] of result.images) put(cell, image);
       warnings.push(...result.warnings);
       if (result.images.size) used.push(file);
-      if (result.blank) warnings.push(`${result.blank} empty boxes keep the placeholder art.`);
+      if (result.blank) warnings.push(`${result.blank} empty boxes ${tint ? 'show the original, recoloured' : 'keep the placeholder art'}.`);
     } catch (e) {
       warnings.push(e.message || String(e));
     }
   }
   if (keep && used.length) {
     // a whole sheet replaces what was kept; single parts are added over it
-    const before = (await store.load(name)) || [];
+    const before = (await store.load(shelf(name, tint))) || [];
     const names = new Set(used.map(f => f.name));
     const sheets = used.some(f => !data.sprites.some(s => s.cell.endsWith('/' + f.name)));
-    await store.save(name, [...(sheets ? [] : before.filter(f => !names.has(f.name))), ...used]);
+    await store.save(shelf(name, tint), [...(sheets ? [] : before.filter(f => !names.has(f.name))), ...used]);
   }
-  if (keep) say([taken ? `Loaded ${taken} pictures.` : '', ...warnings, '(tap to close)'].filter(Boolean).join('\n'));
   app.mine = true;
+  if (art === mine) showArt();
+  const unfinished = keep && tint && tint === colour() ? paintState().partly : [];
+  if (unfinished.length) warnings.push(`Not finished, so the game shows them recoloured: ${unfinished.join(', ')}.`);
+  if (keep) say([taken ? `Loaded ${taken} pictures${tint ? ` for ${shortName(tint)}` : ''}.` : '', ...warnings, '(tap to close)'].filter(Boolean).join('\n'));
   buttons();
   showArt();
 }
 
+const hasArt = () => !!(art?.custom.get('')?.size || art?.custom.get(colour())?.size);
+
 function buttons() {
-  const has = !!art?.custom.size;
-  $('mine').disabled = $('forget').disabled = !has;
+  const has = hasArt();
+  $('mine').disabled = !has;
+  $('forget').disabled = !art?.custom.get(colour())?.size;
   $('mine').setAttribute('aria-pressed', has && app.mine);
   $('mine').textContent = !has || app.mine ? 'My art' : 'Placeholder';
 }
@@ -255,16 +330,17 @@ function frame(now) {
 
   renderer.clear();
   drawn = [];
+  const { painted } = paintState();
   const cells = layoutCells();
   label(cells);
   for (const cell of cells) {
     cell.state.face = state.face;
     const quads = resolve(app.data, pose, cell.yaw, cam, cell.state), view = viewFor(cell);
-    renderer.draw(quads, cam, view, cell, art, { depth: app.data.depth, swatch: app.swatch, time: now / 1000, flash: app.flash });
-    drawn.push({ cell, view, quads });
+    renderer.draw(quads, cam, view, cell, art, { depth: app.data.depth, swatch: app.swatch, painted, time: now / 1000, flash: app.flash });
+    drawn.push({ cell, view, quads, painted });
   }
   const dir = DIRS.reduce((a, b) => Math.abs(wrap(b[1] - app.yaw)) < Math.abs(wrap(a[1] - app.yaw)) ? b : a);
-  $('info').textContent = `${app.data.name} · ${clip.state}${app.all ? '' : ` · facing ${dir[0]}`}${art.custom.size && app.mine ? ' · your art' : ''}`;
+  $('info').textContent = `${app.data.name} · ${clip.state}${app.all ? '' : ` · facing ${dir[0]}`}${colour() ? ` · ${shortName(colour())}` : ''}${hasArt() && app.mine ? ' · your art' : ''}`;
 }
 
 let labelled = '';
@@ -306,11 +382,11 @@ function inMesh(m, x, y) {
 
 /** Which part is under a tap: the topmost one with paint there. */
 function pick(px, py) {
-  for (const { cell, view, quads } of drawn) {
+  for (const { cell, view, quads, painted } of drawn) {
     if (px < cell.x || py < cell.y || px >= cell.x + cell.w || py >= cell.y + cell.h) continue;
     const sx = (px - cell.x - view.x) / view.ppu, sy = (view.y - (py - cell.y)) / view.ppu;
     for (let i = quads.length - 1; i >= 0; i--) {
-      const q = quads[i], s = art.sprites[q.sprite];
+      const q = quads[i], s = art.sprites[q.sprite], image = painted.has(q.part) && s.paint ? s.paint.image : s.image;
       if (q.mesh) { if (inMesh(q.mesh, sx, sy)) return q; continue; }
       const o = [dot(q.pos, cam.r), dot(q.pos, cam.u)], x = [dot(q.x, cam.r), dot(q.x, cam.u)], y = [dot(q.y, cam.r), dot(q.y, cam.u)];
       const det = x[0] * y[1] - x[1] * y[0];
@@ -319,10 +395,10 @@ function pick(px, py) {
       const tx = Math.floor((dx * y[1] - dy * y[0]) / det * s.ppu + s.px), ty = Math.floor(s.h - ((x[0] * dy - x[1] * dx) / det * s.ppu + s.py));
       if (tx < 0 || ty < 0 || tx >= s.w || ty >= s.h) continue;
       let alpha;
-      if (s.image.data) alpha = s.image.data[(ty * s.w + tx) * 4 + 3];
+      if (image.alpha) alpha = image.alpha[ty * s.w + tx];
       else {
         const c = canvasFor(1, 1).getContext('2d');
-        c.drawImage(s.image, tx, ty, 1, 1, 0, 0, 1, 1);
+        c.drawImage(image, tx, ty, 1, 1, 0, 0, 1, 1);
         alpha = c.getImageData(0, 0, 1, 1).data[3];
       }
       if (alpha < 20) continue;
@@ -346,10 +422,12 @@ function wire() {
   $('file').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await importFiles(files); };
   $('mine').onclick = () => { app.mine = !app.mine; showArt(); buttons(); };
   $('forget').onclick = async () => {
-    if (!confirm('Remove your pictures for this creature from this device?')) return;
-    await store.forget(app.data.name);
-    for (const c of art.custom.values()) renderer.free(c.tex);
-    art.custom.clear();
+    const tint = colour(), mine = art;
+    if (!confirm(`Remove your pictures for ${app.data.name}${tint ? ` in ${shortName(tint)}` : ''} from this device?`)) return;
+    await store.forget(shelf(app.data.name, tint));
+    if (art !== mine) return;
+    for (const c of mine.custom.get(tint)?.values() || []) renderer.free(c.tex);
+    mine.custom.delete(tint);
     showArt(); buttons(); say('');
   };
   $('msg').onclick = () => say('');
@@ -365,7 +443,13 @@ function wire() {
   $('bg').onchange = e => { stage.className = e.target.value; localStorage.setItem('rigviewer.bg', e.target.value); };
   const bg = localStorage.getItem('rigviewer.bg');
   if (bg) { $('bg').value = bg; stage.className = bg; }
-  $('swatch').onchange = e => { app.swatch = e.target.value === '' ? null : app.data.swatches[+e.target.value]; };
+  $('swatch').onchange = async e => {
+    app.swatch = e.target.value === '' ? null : app.data.swatches[+e.target.value];
+    const mine = art;
+    showArt(); buttons(); templateLink();
+    await restore(colour());
+    if (art === mine) { showArt(); buttons(); }
+  };
   $('face').onchange = e => { state.face = e.target.value === '' ? null : +e.target.value; };
 
   // drag to turn, pinch or wheel to zoom, tap to name a part

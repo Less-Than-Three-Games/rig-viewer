@@ -1,6 +1,6 @@
 // The flytrap's necks and vines: drawn once, straight, and bent along a smooth line through the rig's joints.
 // A port of Scripts/Rig/RigStems.cs; when that changes, change this to match and run the self-check (index.html?check&c=Flytrap).
-// Left out: "repeat" (a neck that comes up out of the ground in a fight), which no creature's own rig uses.
+// Left out: "repeat" (a neck that comes up out of the ground in a fight), which no creature's own rig uses, and the cracks where a vine digs in.
 import { add, sub, mul, dot, len, norm, qrot } from './rig.js';
 
 const Steps = 24, Over = 0.03;
@@ -31,6 +31,17 @@ function bearings(way, cam) {
   return turn;
 }
 
+/** Ends the line where it goes into the ground (up is -z), so that what is below is not drawn. False: it is all above. */
+function cut(line, run, turn) {
+  if (line[Steps][2] <= 0) return false;
+  let k = Steps;
+  while (k > 1 && line[k - 1][2] > 0) k--;
+  const u = clamp((0 - line[k - 1][2]) / (line[k][2] - line[k - 1][2] || 1), 0, 1), mix = (a, b) => a + (b - a) * u;
+  const end = [line[k - 1].map((a, i) => mix(a, line[k][i])), mix(run[k - 1], run[k]), mix(turn[k - 1], turn[k])];
+  for (let i = k; i <= Steps; i++) [line[i], run[i], turn[i]] = end;
+  return true;
+}
+
 /**
  * The stems as meshes, as drawTiles gives them (tiles.js), with edge: the left and right edge points from foot to tip.
  * joints: posed and turned to the heading. orders: each part's draw order. far: which stems stand on the far side, kept from frame to frame.
@@ -46,15 +57,16 @@ export function drawStems(data, pose, joints, cam, far, orders) {
     const line = [], run = [0];
     for (let i = 0; i <= Steps; i++) { line.push(along(p, i / Steps)); if (i) run.push(run[i - 1] + len(sub(line[i], line[i - 1]))); }
     const way = line.map((_, i) => sub(line[min(Steps, i + 1)], line[max(0, i - 1)])), turn = bearings(way, cam);
-    const length = run[Steps] / max(1e-4, size), drawn = max(0.05, drawing.naturalLength), partly = s.fromTip && length < drawn;
+    const whole = run[Steps], length = whole / max(1e-4, size), drawn = max(0.05, drawing.naturalLength), partly = s.fromTip && length < drawn;
     const left = -sp.px / sp.ppu, right = (sp.w - sp.px) / sp.ppu, lowest = -sp.py / sp.ppu, highest = (sp.h - sp.py) / sp.ppu;
 
+    const dug = s.dives && cut(line, run, turn);
     const edge = [], v = [];
     for (let i = 0; i <= Steps; i++) {
-      const side = sub(mul(cam.r, sin(turn[i])), mul(cam.u, cos(turn[i]))), t = run[i] / max(1e-5, run[Steps]);
+      const side = sub(mul(cam.r, sin(turn[i])), mul(cam.u, cos(turn[i]))), t = run[i] / max(1e-5, whole);
       let at = partly ? drawn - length * (1 - t) : drawn * t, c = line[i];
       if (i === 0 && !partly) { c = sub(c, mul(norm(way[i]), Over * size)); at -= Over; }
-      if (i === Steps) { c = add(c, mul(norm(way[i]), Over * size)); at += Over; }
+      if (i === Steps && !dug) { c = add(c, mul(norm(way[i]), Over * size)); at += Over; }
       edge.push(add(c, mul(side, left * size * s.width)), add(c, mul(side, right * size * s.width)));
       v.push(1 - (sp.py + clamp(at, lowest, highest) * sp.ppu) / sp.h);
     }

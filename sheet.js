@@ -1,6 +1,9 @@
 // Cuts the artist's drawn layer (a transparent PNG the size of the template sheet) into the creature's sprites.
-// The same job as Editor/TraceArtImporter.cs, with the same rules: exact sheet size, an empty box keeps its
-// sprite, each box is shrunk to the sprite's size weighting colour by alpha.
+// The same job as Editor/TraceArtImporter.cs, with the same rules: the sheet's own size (or a height it had
+// before, listed as "earlier" in the layout: rows are only ever added at the bottom, and the missing boxes count as empty), an empty box keeps its sprite,
+// each box is shrunk to the sprite's size weighting colour by alpha.
+
+import { openPng } from './png.js';
 
 const BITMAP = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 
@@ -55,29 +58,42 @@ const size = async blob => {
  * layout: <Name>_template_layout.json. Returns { images: Map(cell file -> ImageData), warnings: [], blank: n }.
  * Throws with a message for the artist when the file cannot be used.
  */
-export async function cutSheet(blob, layout, progress) {
-  const sheet = await createImageBitmap(blob, BITMAP);
-  try { return await cut(sheet, layout, progress); }
+export async function cutSheet(blob, layout) {
+  const png = await openPng(blob);
+  if (png) return cut(png, layout);
+  const sheet = await createImageBitmap(blob, BITMAP);              // an unusual kind of PNG: let the browser open all of it
+  const read = async boxes => {
+    const images = [];
+    for (const b of boxes) {
+      const px = await pixels(sheet, b.x, b.y, b.w, b.h);
+      let used = false;
+      for (let i = 3; i < px.data.length && !used; i += 4) used = px.data[i] > 0;
+      images.push(used ? px : null);
+    }
+    const W = sheet.width, H = sheet.height;
+    const corners = await Promise.all([[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].map(([x, y]) => createImageBitmap(sheet, x, y, 1, 1, BITMAP).then(one)));
+    return { images, corners: corners.map(c => c.data[3]) };
+  };
+  try { return await cut({ w: sheet.width, h: sheet.height, read }, layout); }
   finally { sheet.close(); }
 }
 
-async function cut(sheet, layout, progress) {
-  const W = sheet.width, H = sheet.height;
-  if (W !== layout.sheet.w || H !== layout.sheet.h)
+async function cut({ w: W, h: H, read }, layout) {
+  if (W !== layout.sheet.w || (H !== layout.sheet.h && !layout.earlier?.includes(H)))
     throw new Error(`This picture is ${W}×${H} but the template sheet is ${layout.sheet.w}×${layout.sheet.h}. Export your drawing layer at the sheet's own size, without resizing or cropping.`);
   // the corners of the sheet are outside every box: paint there means the sheet itself was exported too
-  const corners = await Promise.all([[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].map(([x, y]) => createImageBitmap(sheet, x, y, 1, 1, BITMAP).then(one)));
-  if (corners.every(c => c.data[3] === 255))
+  const there = layout.cells.filter(c => c.y + c.h <= H);
+  const { images: cuts, corners } = await read(there);
+  if (corners.every(a => a === 255))
     throw new Error('This picture has a solid background. Hide the template and background layers and export only your drawing, as a transparent PNG.');
 
   const images = new Map(), warnings = [], edge = [];
-  let blank = 0, done = 0;
-  for (const c of layout.cells) {
-    const px = await pixels(sheet, c.x, c.y, c.w, c.h);
-    let used = false;
-    for (let i = 3; i < px.data.length; i += 4) if (px.data[i] > 0) { used = true; break; }
-    progress?.(++done, layout.cells.length);
-    if (!used) { blank++; continue; }
+  let blank = layout.cells.length - there.length;
+  if (H < layout.sheet.h) warnings.push('Drawn on an older template sheet: the rows added since count as empty.');
+  for (const [i, c] of there.entries()) {
+    const px = cuts[i];
+    cuts[i] = null;
+    if (!px) { blank++; continue; }
     const out = c.w !== c.srcW || c.h !== c.srcH ? shrink(px, c.srcW, c.srcH) : px;
     const d = out.data, w = out.width, h = out.height;
     let touches = false;

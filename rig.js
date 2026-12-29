@@ -81,6 +81,20 @@ const moodOf = (emotions, st) => Math.max(0, emotions.indexOf(Object.keys(MOOD).
 
 // ---------------------------------------------------------------- resolve
 
+/** The pictures a part is drawn with now: its own, or those of the shape worn, which has its own for the other side of a pair (twin) and the outside of a limb (outer). */
+export function pictures(data, p, worn) {
+  const v = worn[p.set];
+  if (!v) return { sprites: p.sprites, blur: p.blur, twin: p.twin, outer: p.outer, bend: p.bend };
+  const of = set => set ? data.variants.find(x => x.name === v.name && x.set === set)?.sprites || null : null;
+  return { sprites: v.sprites, blur: v.blur, twin: of(p.twinName), outer: of(p.outerName), bend: [] };
+}
+
+/** RigPart.Paint: a part is shown in a painted colour only when every picture it can show is painted. Returns the pictures it needs. */
+export function toPaint(data, p, worn) {
+  const { sprites, blur, twin, outer, bend } = pictures(data, p, worn);
+  return sprites.length ? [...new Set([...sprites, blur, ...twin || [], ...outer || [], ...bend])].filter(i => i >= 0) : [];
+}
+
 export function makeState(data) {
   return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [] };
 }
@@ -137,8 +151,7 @@ export function resolve(data, pose, yaw, cam, state) {
     const [hidden, alpha, baked] = pose.parts[index];
     let on = !hidden && (!p.onlyIn || pose.state === p.onlyIn);
     let pos = j.pos, depthAt = j.pos, sprite = -1, flipX = false, flipY = false, x, y;
-    const variant = state.variant[p.set];
-    const set = variant ? variant.sprites : p.sprites;
+    const shown = pictures(data, p, state.variant), set = shown.sprites;
     let manualFrame = baked;
     const ex = data.extras;
     const face = ex.face && (ex.faces || [ex.face]).find(f => f.part === p.name);
@@ -177,7 +190,7 @@ export function resolve(data, pose, yaw, cam, state) {
       if (p.frames > 1 && spinner) frame = Math.floor(repeat(spinner.angle, p.framePeriod) / p.framePeriod * p.frames) % p.frames;
       else if (p.frames > 1) frame = clamp(manualFrame, 0, p.frames - 1);
       const i = view * p.frames + frame;
-      const pick = flipX && p.twin && p.twin.length === set.length && set === p.sprites ? p.twin : set;      // a pair's other side, in the mirrored views
+      const pick = flipX && shown.twin && shown.twin.length === set.length ? shown.twin : set;      // a pair's other side, in the mirrored views
       sprite = i < pick.length ? pick[i] : pick[0];
 
       // the Thornback's ball, if drawn in one view only, is turned on screen to the way it rolls
@@ -215,7 +228,7 @@ export function resolve(data, pose, yaw, cam, state) {
         flip = FLIP_OF[state.facing[index]];
       }
       const angled = view >= 1 && view <= 3;
-      const list = angled && p.mirrored !== flip && p.outer && p.outer.length === p.views ? p.outer : set;
+      const list = angled && p.mirrored !== flip && shown.outer && shown.outer.length === p.views ? shown.outer : set;
       if (view < list.length) sprite = list[view];
       flipX = flip !== (p.mirrored && !angled);
     } else {                                                                       // flat, in the joint's own plane
@@ -224,13 +237,13 @@ export function resolve(data, pose, yaw, cam, state) {
       const grown = size * (p.scaled ? jointScale(p, j) : 1);
       x = mul(qrot(q, [1, 0, 0]), grown);
       y = mul(qrot(q, [0, 1, 0]), grown);
-      const blurSprite = variant ? variant.blur : p.blur;
+      const blurSprite = shown.blur;
       const blur = blurSprite >= 0 && spinner && Math.abs(spinner.speed) > p.blurAbove;
       sprite = blur ? blurSprite : (set.length ? set[0] : -1);
-      if (!blur && !variant && spinner && p.bend.length) {
+      if (!blur && spinner && shown.bend.length) {
         const f = Math.abs(spinner.speed) / Math.max(1, p.blurAbove);
-        const level = Math.min(p.bend.length, Math.floor(f * (p.bend.length + 1)));
-        if (level > 0) sprite = p.bend[level - 1];
+        const level = Math.min(shown.bend.length, Math.floor(f * (shown.bend.length + 1)));
+        if (level > 0) sprite = shown.bend[level - 1];
         flipX = spinner.speed < 0;
       }
       flipY = p.mirrored;

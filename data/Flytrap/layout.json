@@ -4,7 +4,7 @@
  "scale": 1,
  "sheet": {
   "w": 2988,
-  "h": 4359
+  "h": 7647
  },
  "cells": [
   {
@@ -386,10 +386,80 @@
    ]
   },
   {
+   "file": "Parts/HeadBare_S.png",
+   "sprite": "HeadBare",
+   "x": 18,
+   "y": 3892,
+   "w": 279,
+   "h": 298,
+   "srcW": 279,
+   "srcH": 298,
+   "pivotPx": [
+    127.0,
+    160.0
+   ]
+  },
+  {
+   "file": "Parts/HeadBare_SE.png",
+   "sprite": "HeadBare",
+   "x": 315,
+   "y": 3892,
+   "w": 279,
+   "h": 298,
+   "srcW": 279,
+   "srcH": 298,
+   "pivotPx": [
+    127.0,
+    160.0
+   ]
+  },
+  {
+   "file": "Parts/HeadBare_E.png",
+   "sprite": "HeadBare",
+   "x": 612,
+   "y": 3892,
+   "w": 279,
+   "h": 298,
+   "srcW": 279,
+   "srcH": 298,
+   "pivotPx": [
+    127.0,
+    160.0
+   ]
+  },
+  {
+   "file": "Parts/HeadBare_NE.png",
+   "sprite": "HeadBare",
+   "x": 909,
+   "y": 3892,
+   "w": 279,
+   "h": 298,
+   "srcW": 279,
+   "srcH": 298,
+   "pivotPx": [
+    127.0,
+    160.0
+   ]
+  },
+  {
+   "file": "Parts/HeadBare_N.png",
+   "sprite": "HeadBare",
+   "x": 1206,
+   "y": 3892,
+   "w": 279,
+   "h": 298,
+   "srcW": 279,
+   "srcH": 298,
+   "pivotPx": [
+    127.0,
+    160.0
+   ]
+  },
+  {
    "file": "Parts/Vine.png",
    "sprite": "Vine",
    "x": 18,
-   "y": 3892,
+   "y": 4318,
    "w": 124,
    "h": 381,
    "srcW": 124,
@@ -398,6 +468,769 @@
     59.0,
     339.0
    ]
+  },
+  {
+   "file": "Parts/Head@Shape2_S_f0.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "S",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_S_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_S_f1.png",
+   "sprite": "Head",
+   "x": 362,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "S",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_S_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_S_f2.png",
+   "sprite": "Head",
+   "x": 706,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "S",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_S_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_SE_f0.png",
+   "sprite": "Head",
+   "x": 1050,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "SE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_SE_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_SE_f1.png",
+   "sprite": "Head",
+   "x": 1394,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "SE",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_SE_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_SE_f2.png",
+   "sprite": "Head",
+   "x": 1738,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "SE",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_SE_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_E_f0.png",
+   "sprite": "Head",
+   "x": 2082,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "E",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_E_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_E_f1.png",
+   "sprite": "Head",
+   "x": 2426,
+   "y": 4849,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "E",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_E_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_E_f2.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "E",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_E_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_NE_f0.png",
+   "sprite": "Head",
+   "x": 362,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "NE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_NE_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_NE_f1.png",
+   "sprite": "Head",
+   "x": 706,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "NE",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_NE_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_NE_f2.png",
+   "sprite": "Head",
+   "x": 1050,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "NE",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_NE_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_N_f0.png",
+   "sprite": "Head",
+   "x": 1394,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "N",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_N_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_N_f1.png",
+   "sprite": "Head",
+   "x": 1738,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "N",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_N_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape2_N_f2.png",
+   "sprite": "Head",
+   "x": 2082,
+   "y": 5326,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "N",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_N_f2.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape2_S.png",
+   "sprite": "HeadBare",
+   "x": 18,
+   "y": 5803,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "S",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_S.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape2_SE.png",
+   "sprite": "HeadBare",
+   "x": 359,
+   "y": 5803,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "SE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_SE.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape2_E.png",
+   "sprite": "HeadBare",
+   "x": 700,
+   "y": 5803,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "E",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_E.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape2_NE.png",
+   "sprite": "HeadBare",
+   "x": 1041,
+   "y": 5803,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "NE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_NE.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape2_N.png",
+   "sprite": "HeadBare",
+   "x": 1382,
+   "y": 5803,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "N",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_N.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_S_f0.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "S",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_S_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_S_f1.png",
+   "sprite": "Head",
+   "x": 362,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "S",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_S_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_S_f2.png",
+   "sprite": "Head",
+   "x": 706,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "S",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_S_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_SE_f0.png",
+   "sprite": "Head",
+   "x": 1050,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "SE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_SE_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_SE_f1.png",
+   "sprite": "Head",
+   "x": 1394,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "SE",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_SE_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_SE_f2.png",
+   "sprite": "Head",
+   "x": 1738,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "SE",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_SE_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_E_f0.png",
+   "sprite": "Head",
+   "x": 2082,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "E",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_E_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_E_f1.png",
+   "sprite": "Head",
+   "x": 2426,
+   "y": 6280,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "E",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_E_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_E_f2.png",
+   "sprite": "Head",
+   "x": 18,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "E",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_E_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_NE_f0.png",
+   "sprite": "Head",
+   "x": 362,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "NE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_NE_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_NE_f1.png",
+   "sprite": "Head",
+   "x": 706,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "NE",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_NE_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_NE_f2.png",
+   "sprite": "Head",
+   "x": 1050,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "NE",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_NE_f2.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_N_f0.png",
+   "sprite": "Head",
+   "x": 1394,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "N",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Head_N_f0.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_N_f1.png",
+   "sprite": "Head",
+   "x": 1738,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "N",
+   "frame": 1,
+   "blur": false,
+   "like": "Parts/Head_N_f1.png"
+  },
+  {
+   "file": "Parts/Head@Shape3_N_f2.png",
+   "sprite": "Head",
+   "x": 2082,
+   "y": 6757,
+   "w": 326,
+   "h": 349,
+   "srcW": 326,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "N",
+   "frame": 2,
+   "blur": false,
+   "like": "Parts/Head_N_f2.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape3_S.png",
+   "sprite": "HeadBare",
+   "x": 18,
+   "y": 7234,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "S",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_S.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape3_SE.png",
+   "sprite": "HeadBare",
+   "x": 359,
+   "y": 7234,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "SE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_SE.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape3_E.png",
+   "sprite": "HeadBare",
+   "x": 700,
+   "y": 7234,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "E",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_E.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape3_NE.png",
+   "sprite": "HeadBare",
+   "x": 1041,
+   "y": 7234,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "NE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_NE.png"
+  },
+  {
+   "file": "Parts/HeadBare@Shape3_N.png",
+   "sprite": "HeadBare",
+   "x": 1382,
+   "y": 7234,
+   "w": 323,
+   "h": 349,
+   "srcW": 323,
+   "srcH": 349,
+   "pivotPx": [
+    152.0,
+    185.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "N",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/HeadBare_N.png"
   }
+ ],
+ "earlier": [
+  4785
  ]
 }

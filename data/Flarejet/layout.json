@@ -4,7 +4,7 @@
  "scale": 1,
  "sheet": {
   "w": 2498,
-  "h": 2076
+  "h": 2770
  },
  "cells": [
   {
@@ -440,6 +440,199 @@
     83.0,
     85.99999999999999
    ]
+  },
+  {
+   "file": "Parts/Fins@Shape2_S.png",
+   "sprite": "Fins",
+   "x": 18,
+   "y": 2140,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "S",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_S.png"
+  },
+  {
+   "file": "Parts/Fins@Shape2_SE.png",
+   "sprite": "Fins",
+   "x": 337,
+   "y": 2140,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "SE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_SE.png"
+  },
+  {
+   "file": "Parts/Fins@Shape2_E.png",
+   "sprite": "Fins",
+   "x": 656,
+   "y": 2140,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "E",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_E.png"
+  },
+  {
+   "file": "Parts/Fins@Shape2_NE.png",
+   "sprite": "Fins",
+   "x": 975,
+   "y": 2140,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "NE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_NE.png"
+  },
+  {
+   "file": "Parts/Fins@Shape2_N.png",
+   "sprite": "Fins",
+   "x": 1294,
+   "y": 2140,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape2",
+   "view": "N",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_N.png"
+  },
+  {
+   "file": "Parts/Fins@Shape3_S.png",
+   "sprite": "Fins",
+   "x": 18,
+   "y": 2487,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "S",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_S.png"
+  },
+  {
+   "file": "Parts/Fins@Shape3_SE.png",
+   "sprite": "Fins",
+   "x": 337,
+   "y": 2487,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "SE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_SE.png"
+  },
+  {
+   "file": "Parts/Fins@Shape3_E.png",
+   "sprite": "Fins",
+   "x": 656,
+   "y": 2487,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "E",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_E.png"
+  },
+  {
+   "file": "Parts/Fins@Shape3_NE.png",
+   "sprite": "Fins",
+   "x": 975,
+   "y": 2487,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "NE",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_NE.png"
+  },
+  {
+   "file": "Parts/Fins@Shape3_N.png",
+   "sprite": "Fins",
+   "x": 1294,
+   "y": 2487,
+   "w": 301,
+   "h": 219,
+   "srcW": 301,
+   "srcH": 219,
+   "pivotPx": [
+    165.99999999999997,
+    166.00000000000003
+   ],
+   "variant": "Shape3",
+   "view": "N",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/Fins_N.png"
   }
+ ],
+ "earlier": [
+  2076
  ]
 }

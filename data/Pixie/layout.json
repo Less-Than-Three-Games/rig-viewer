@@ -4,7 +4,7 @@
  "scale": 1,
  "sheet": {
   "w": 2497,
-  "h": 3750
+  "h": 5070
  },
  "cells": [
   {
@@ -594,6 +594,85 @@
     62.0,
     66.0
    ]
+  },
+  {
+   "file": "Parts/WingUpper@Shape2.png",
+   "sprite": "WingUpper",
+   "x": 18,
+   "y": 3814,
+   "w": 488,
+   "h": 219,
+   "srcW": 488,
+   "srcH": 219,
+   "pivotPx": [
+    105.0,
+    108.99999999999999
+   ],
+   "variant": "Shape2",
+   "view": "",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/WingUpper.png"
+  },
+  {
+   "file": "Parts/WingLower@Shape2.png",
+   "sprite": "WingLower",
+   "x": 18,
+   "y": 4161,
+   "w": 349,
+   "h": 185,
+   "srcW": 349,
+   "srcH": 185,
+   "pivotPx": [
+    78.0,
+    93.0
+   ],
+   "variant": "Shape2",
+   "view": "",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/WingLower.png"
+  },
+  {
+   "file": "Parts/WingUpper@Shape3.png",
+   "sprite": "WingUpper",
+   "x": 18,
+   "y": 4474,
+   "w": 488,
+   "h": 219,
+   "srcW": 488,
+   "srcH": 219,
+   "pivotPx": [
+    105.0,
+    108.99999999999999
+   ],
+   "variant": "Shape3",
+   "view": "",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/WingUpper.png"
+  },
+  {
+   "file": "Parts/WingLower@Shape3.png",
+   "sprite": "WingLower",
+   "x": 18,
+   "y": 4821,
+   "w": 349,
+   "h": 185,
+   "srcW": 349,
+   "srcH": 185,
+   "pivotPx": [
+    78.0,
+    93.0
+   ],
+   "variant": "Shape3",
+   "view": "",
+   "frame": 0,
+   "blur": false,
+   "like": "Parts/WingLower.png"
   }
+ ],
+ "earlier": [
+  3750
  ]
 }

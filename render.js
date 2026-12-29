@@ -159,7 +159,6 @@ export class Renderer {
     gl.uniform4f(u.uView, 2 * view.ppu / box.w, 2 * view.ppu / box.h, 2 * view.x / box.w - 1, 1 - 2 * view.y / box.h);
     gl.uniform1f(u.uTime, look.time || 0);
     const s = look.swatch;
-    gl.uniform1i(u.uRecolor, !!s);
     gl.uniform1f(u.uOvercharge, s ? s.overcharge : 0);
     if (s) {
       gl.uniform4fv(u.uOn, s.on); gl.uniform4fv(u.uHue, s.hue); gl.uniform4fv(u.uWidth, s.width); gl.uniform4fv(u.uShift, s.shift);
@@ -175,6 +174,7 @@ export class Renderer {
     for (const q of quads) {
       const sp = art.sprites[q.sprite];
       if (!sp || !sp.tex) continue;
+      const painted = look.painted?.has(q.part);                     // drawn in this colour by hand: its own picture, not recoloured
       const x0 = -sp.px / sp.ppu, x1 = (sp.w - sp.px) / sp.ppu, y0 = -sp.py / sp.ppu, y1 = (sp.h - sp.py) / sp.ppu;
       const corner = (i, lx, ly, tu, tv) => {
         const p = add(q.pos, add(mul(q.x, lx), mul(q.y, ly)));
@@ -187,7 +187,8 @@ export class Renderer {
       gl.bufferData(gl.ARRAY_BUFFER, q.mesh || data, gl.STREAM_DRAW);
       if (q.mesh) gl.uniform4f(u.uLocal, 1, -1, 0, 1); else gl.uniform4f(u.uLocal, 2 * (x1 - x0), 2 * (y0 - y1), 2 * x0, 2 * y1);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sp.depth || this.gray);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sp.tex);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, painted ? sp.paint.tex : sp.tex);
+      gl.uniform1i(u.uRecolor, !!s && !painted);
       gl.uniform1f(u.uAlpha, q.alpha);
       gl.uniform1f(u.uScale, q.mesh ? 1 : Math.hypot(...q.x));
       gl.uniform1f(u.uNudge, q.nudge || 0);
