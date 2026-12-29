@@ -222,6 +222,16 @@ function restore(tint) {
   return mine.saved.get(tint);
 }
 
+/** The picture of what the body hides, for the robots listed in hidden/index.json; null for the others. */
+async function helperFor(name) {
+  try {
+    const list = await (await fetch('hidden/index.json')).json();
+    if (!list.includes(name)) return null;
+    const got = await fetch(`hidden/${name}.png`);
+    return got.ok ? await got.blob() : null;
+  } catch { return null; }
+}
+
 /** The pictures go to the colour picked on screen: 'tint' is its name, '' for the robot's own colours. */
 async function importFiles(files, keep = true, tint = colour()) {
   const name = app.data.name, data = app.data, warnings = [], mine = art, sheetLayout = layout;
@@ -253,7 +263,7 @@ async function importFiles(files, keep = true, tint = colour()) {
       }
       if (!sheetLayout) throw new Error(`${name} has no template sheet.`);
       $('info').textContent = 'Cutting the sheet…';
-      const result = await cutSheet(file, sheetLayout);
+      const result = await cutSheet(file, sheetLayout, await helperFor(name));
       if (art !== mine) return;
       for (const [cell, image] of result.images) put(cell, image);
       warnings.push(...result.warnings);

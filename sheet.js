@@ -4,6 +4,7 @@
 // each box is shrunk to the sprite's size weighting colour by alpha.
 
 import { openPng } from './png.js';
+import { hideCovered } from './hidden.js';
 
 const BITMAP = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 
@@ -56,11 +57,12 @@ const size = async blob => {
 
 /**
  * layout: <Name>_template_layout.json. Returns { images: Map(cell file -> ImageData), warnings: [], blank: n }.
+ * helper: the picture of what the body hides (hidden.js), for a robot that has one.
  * Throws with a message for the artist when the file cannot be used.
  */
-export async function cutSheet(blob, layout) {
+export async function cutSheet(blob, layout, helper) {
   const png = await openPng(blob);
-  if (png) return cut(png, layout);
+  if (png) return cut(png, layout, helper);
   const sheet = await createImageBitmap(blob, BITMAP);              // an unusual kind of PNG: let the browser open all of it
   const read = async boxes => {
     const images = [];
@@ -74,11 +76,11 @@ export async function cutSheet(blob, layout) {
     const corners = await Promise.all([[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].map(([x, y]) => createImageBitmap(sheet, x, y, 1, 1, BITMAP).then(one)));
     return { images, corners: corners.map(c => c.data[3]) };
   };
-  try { return await cut({ w: sheet.width, h: sheet.height, read }, layout); }
+  try { return await cut({ w: sheet.width, h: sheet.height, read }, layout, helper); }
   finally { sheet.close(); }
 }
 
-async function cut({ w: W, h: H, read }, layout) {
+async function cut({ w: W, h: H, read }, layout, helper) {
   if (W !== layout.sheet.w || (H !== layout.sheet.h && !layout.earlier?.includes(H)))
     throw new Error(`This picture is ${W}×${H} but the template sheet is ${layout.sheet.w}×${layout.sheet.h}. Export your drawing layer at the sheet's own size, without resizing or cropping.`);
   // the corners of the sheet are outside every box: paint there means the sheet itself was exported too
@@ -88,6 +90,11 @@ async function cut({ w: W, h: H, read }, layout) {
     throw new Error('This picture has a solid background. Hide the template and background layers and export only your drawing, as a transparent PNG.');
 
   const images = new Map(), warnings = [], edge = [];
+  const help = helper && await openPng(helper);
+  if (help && help.w === W && help.h >= H) {
+    const hid = hideCovered(there, cuts, (await help.read(there)).images);
+    if (hid.length) warnings.push(`Cut where the body covers them, as in the game: ${hid.join(', ')}.`);
+  }
   let blank = layout.cells.length - there.length;
   if (H < layout.sheet.h) warnings.push('Drawn on an older template sheet: the rows added since count as empty.');
   for (const [i, c] of there.entries()) {
