@@ -386,62 +386,6 @@
    ]
   },
   {
-   "file": "Parts/SatDome_SE.png",
-   "sprite": "SatDome",
-   "x": 304,
-   "y": 4032,
-   "w": 268,
-   "h": 218,
-   "srcW": 134,
-   "srcH": 109,
-   "pivotPx": [
-    134.0,
-    120.0
-   ]
-  },
-  {
-   "file": "Parts/SatDome_E.png",
-   "sprite": "SatDome",
-   "x": 590,
-   "y": 4032,
-   "w": 268,
-   "h": 218,
-   "srcW": 134,
-   "srcH": 109,
-   "pivotPx": [
-    134.0,
-    120.0
-   ]
-  },
-  {
-   "file": "Parts/SatDome_NE.png",
-   "sprite": "SatDome",
-   "x": 876,
-   "y": 4032,
-   "w": 268,
-   "h": 218,
-   "srcW": 134,
-   "srcH": 109,
-   "pivotPx": [
-    134.0,
-    120.0
-   ]
-  },
-  {
-   "file": "Parts/SatDome_N.png",
-   "sprite": "SatDome",
-   "x": 1162,
-   "y": 4032,
-   "w": 268,
-   "h": 218,
-   "srcW": 134,
-   "srcH": 109,
-   "pivotPx": [
-    134.0,
-    120.0
-   ]
-  },
-  {
    "file": "Parts/Blades.png",
    "sprite": "Blades",
    "x": 18,

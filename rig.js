@@ -96,7 +96,7 @@ export function toPaint(data, p, worn) {
 }
 
 export function makeState(data) {
-  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [] };
+  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), behindArm: [], angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [] };
 }
 
 /**
@@ -269,6 +269,13 @@ export function resolve(data, pose, yaw, cam, state) {
       order = p.keepOrder ? p.depthBias + (far ? -p.farKeep : 50) + p.order
         : p.limb >= 0 ? p.depthBias + p.order - (far ? p.limbSpan : 0)
           : p.depthBias + (far ? -p.order : p.order);
+      if (p.holder >= 0) {                                                          // a blade held in a hand: over its arm or under it, by which of its faces the arm is on
+        let face = norm(cross(x, y));
+        if (dot(face, camF) > 0) face = mul(face, -1);
+        const side = dot(sub(joints[p.holder].pos, pos), face);                      // above 0 = the elbow is on the camera's side of the blade
+        if (Math.abs(side) > 0.05 * size) state.behindArm[index] = side > 0;
+        if (!!state.behindArm[index] !== far) order = p.depthBias + (far ? 1 - p.holderLow : p.holderLow - 1);
+      }
     }
 
     state.order[index] = order;
@@ -282,7 +289,7 @@ export function resolve(data, pose, yaw, cam, state) {
   });
 
   if (data.extras.tiles) quads.push(...drawTiles(data, pose, turn, cam, state.tiles, state.order));
-  if (data.extras.stems) quads.push(...drawStems(data, pose, joints, cam, state.stems, state.order));
+  if (data.extras.stems) quads.push(...drawStems(data, pose, joints, cam, state.stems, state.order, state.far));
   quads.sort((a, b) => a.order - b.order || dot(b.pos, camF) - dot(a.pos, camF));
   return quads;
 }

@@ -45,8 +45,9 @@ function cut(line, run, turn) {
 /**
  * The stems as meshes, as drawTiles gives them (tiles.js), with edge: the left and right edge points from foot to tip.
  * joints: posed and turned to the heading. orders: each part's draw order. far: which stems stand on the far side, kept from frame to frame.
+ * partFar: the same for each part: a neck is on the side its head is on, all of it.
  */
-export function drawStems(data, pose, joints, cam, far, orders) {
+export function drawStems(data, pose, joints, cam, far, orders, partFar) {
   const size = data.scale, out = [], ul = Math.hypot(cam.u[0], cam.u[1]), away = [cam.u[0] / ul, cam.u[1] / ul, 0];
   data.extras.stems.forEach((s, index) => {
     if (s.repeat) return;
@@ -72,8 +73,10 @@ export function drawStems(data, pose, joints, cam, far, orders) {
     }
 
     const depth = dot(sub(through[0].pos, [0, 0, 0]), away);
-    if (abs(depth) > 0.025 * size) far[index] = depth > 0;
-    const base = far[index] ? s.far : s.near, holds = s.holds ? data.parts.findIndex(q => q.name === s.holds) : -1;
+    const holds = s.holds ? data.parts.findIndex(q => q.name === s.holds) : -1;
+    if (holds >= 0) far[index] = partFar[holds];
+    else if (abs(depth) > 0.025 * size) far[index] = depth > 0;
+    const base = far[index] ? s.far : s.near;
     const looks = qrot(last.q, [1, 0, 0]), upper = holds < 0 ? 0 : orders[holds] + (dot(norm([looks[0], looks[1], 0]), away) > 0.3 ? 2 : -1);
     const halves = holds < 0 ? [[0, Steps, base]] : [[0, Steps / 2, base], [Steps / 2, Steps, upper]];
     for (const [from, to, order] of halves) {
