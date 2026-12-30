@@ -96,7 +96,7 @@ export function toPaint(data, p, worn) {
 }
 
 export function makeState(data) {
-  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), behindArm: [], angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [] };
+  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), behindArm: [], angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [], out: [] };
 }
 
 /**
@@ -142,6 +142,7 @@ export function resolve(data, pose, yaw, cam, state) {
     }
   }
 
+  const maw = data.extras.maw ? layerMaw(data, pose, joints, forward, gR, gU, state) : null;
   const jointScale = (p, j) => p.ownScale ? j.scale[0] : j.lossy;
   const quads = [];
 
@@ -178,19 +179,20 @@ export function resolve(data, pose, yaw, cam, state) {
       y = mul(y, size * jy * clamp(l / uprightLength, 0.7, 1.12));
       if (p.scaled && jx < 0.01) on = false;
 
-      let view = 0;
+      let view = 0, other = false;
       if (p.views > 1) {
         const f = qrot(j.q, [1, 0, 0]);
         const degrees = Math.atan2(f[0] * gU[0] + f[1] * gU[1], f[0] * gR[0] + f[1] * gR[1]) / RAD;
         state.facing[index] = state.facing[index] < 0 ? Math.round(repeat(degrees, 360) / 45) % 8 : quantise(degrees, state.facing[index], 4);
         view = VIEW_OF[state.facing[index]];
-        flipX = FLIP_OF[state.facing[index]];
+        flipX = other = FLIP_OF[state.facing[index]];
+        if (p.foreAndAft && view > 2) { view = 4 - view; flipX = !flipX; }          // the same from behind: the front's drawing, mirrored
       }
       let frame = 0;
       if (p.frames > 1 && spinner) frame = Math.floor(repeat(spinner.angle, p.framePeriod) / p.framePeriod * p.frames) % p.frames;
       else if (p.frames > 1) frame = clamp(manualFrame, 0, p.frames - 1);
       const i = view * p.frames + frame;
-      const pick = flipX && shown.twin && shown.twin.length === set.length ? shown.twin : set;      // a pair's other side, in the mirrored views
+      const pick = other && shown.twin && shown.twin.length === set.length ? shown.twin : set;      // a pair's other side, in the mirrored views
       sprite = i < pick.length ? pick[i] : pick[0];
 
       // the Thornback's ball, if drawn in one view only, is turned on screen to the way it rolls
@@ -214,6 +216,7 @@ export function resolve(data, pose, yaw, cam, state) {
       }
       y = l > 1e-3 ? mul(flat, (p.hanging ? -1 : 1) / l) : camU;
       x = norm(cross(y, camF));
+      if (p.slant && l > 0.05 * size) { l = len(d); y = mul(d, 1 / l); }            // its card leans, each end as far from the camera as its joint: it looks the same
       const width = size * (p.scaled ? Math.max(0, jointScale(p, j)) : 1);
       x = mul(x, width);
       y = mul(y, Math.max(0.02, l / Math.max(0.01, p.naturalLength)));
@@ -251,7 +254,8 @@ export function resolve(data, pose, yaw, cam, state) {
 
     if (p.depthSorted && p.depthFrom >= 0) depthAt = joints[p.depthFrom].pos;
     else if (p.depthSorted && p.limb >= 0) depthAt = joints[p.limb].pos;
-    let order = p.order;
+    const moved = maw?.[index], bias = p.depthBias + (moved?.bias || 0);
+    let order = moved?.order ?? p.order;
     if (p.depthSorted) {
       let depth = depthAt[0] * gU[0] + depthAt[1] * gU[1];                          // above 0 = farther than the body
       depth -= p.liftNear * (0 - depthAt[2]);
@@ -266,7 +270,7 @@ export function resolve(data, pose, yaw, cam, state) {
         }
       }
       const far = state.far[index];
-      order = p.keepOrder ? p.depthBias + (far ? -p.farKeep : 50) + p.order
+      order = p.keepOrder ? bias + (far ? -p.farKeep : 50) + p.order
         : p.limb >= 0 ? p.depthBias + p.order - (far ? p.limbSpan : 0)
           : p.depthBias + (far ? -p.order : p.order);
       if (p.holder >= 0) {                                                          // a blade held in a hand: over its arm or under it, by which of its faces the arm is on
@@ -284,7 +288,7 @@ export function resolve(data, pose, yaw, cam, state) {
     if (flipY) y = mul(y, -1);
     quads.push({
       part: index, sprite, pos, x, y, flipX, flipY, alpha, order,
-      nudge: order * 0.001 + (state.far[index] ? 0 : p.depthPull),
+      nudge: order * 0.001 + (state.far[index] ? 0 : p.depthPull) - (p.sink || 0),
     });
   });
 
@@ -292,6 +296,30 @@ export function resolve(data, pose, yaw, cam, state) {
   if (data.extras.stems) quads.push(...drawStems(data, pose, joints, cam, state.stems, state.order, state.far));
   quads.sort((a, b) => a.order - b.order || dot(b.pos, camF) - dot(a.pos, camF));
   return quads;
+}
+
+/**
+ * Bicarnivore's big trap (a port of Scripts/Rig/RigMaw.cs): the half on the camera's side is drawn over the necks and heads, but not over
+ * a head that has reached out past it. How far it is shut, and what that hides, is in the pose already. Gives { order } or { bias } by part.
+ */
+function layerMaw(data, pose, joints, forward, gR, gU, state) {
+  const m = data.extras.maw, by = {}, left = [-forward[1], forward[0]];
+  const near = -(left[0] * gU[0] + left[1] * gU[1]), front = -(forward[0] * gU[0] + forward[1] * gU[1]);      // above 0: its left side (its front) is nearer the camera
+  let nearest = -1;
+  m.shells.forEach((part, i) => {
+    const f = qrot(joints[data.parts[part].joint].q, [1, 0, 0]), degrees = Math.atan2(f[0] * gU[0] + f[1] * gU[1], f[0] * gR[0] + f[1] * gR[1]) / RAD;
+    const facing = state.facing[part] = state.facing[part] < 0 ? Math.round(repeat(degrees, 360) / 45) % 8 : quantise(degrees, state.facing[part], 4);
+    const isNear = facing !== 2 && facing !== 6 && (i === 0 ? near : -near) > 0;      // (seen from straight ahead or behind, neither half is in front)
+    by[part] = { order: isNear ? m.nearOrder : m.farOrder };
+    if (isNear) nearest = i;
+  });
+  m.heads.forEach((part, i) => {
+    const at = pose.joints[data.parts[part].joint];
+    const ahead = nearest < 0 ? -1 : Math.max((nearest === 0 ? at[1] : -at[1]) - m.rim[0], Math.abs(front) > 0.3 ? at[0] * Math.sign(front) - m.rim[1] : -1);
+    state.out[i] = ahead > (state.out[i] ? -0.05 : 0.05);
+    if (state.out[i]) by[part] = by[m.faces[i]] = { bias: m.reachedOut };
+  });
+  return by;
 }
 
 function slerp(a, b, t) {

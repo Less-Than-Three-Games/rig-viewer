@@ -183,7 +183,7 @@ function shapes(data) {
     }
     groups.push(group);
   }
-  return groups;
+  return groups.filter(g => data.parts.some(p => g.sets.has(p.set) || g.sets.has(p.twinName) || g.sets.has(p.outerName)));      // add-ons (RigStuds) are not drawn here yet: no menu for them
 }
 
 function setClip(name) {
