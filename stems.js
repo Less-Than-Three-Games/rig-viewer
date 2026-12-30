@@ -18,6 +18,13 @@ function along(p, u) {
   return b.map((_, i) => 0.5 * (2 * b[i] + (c[i] - a[i]) * f + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * f * f + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * f * f * f));
 }
 
+/** A height of the drawing, folded back and forth between low and high below the low one. */
+function fold(at, low, high) {
+  if (at >= low) return at;
+  const span = high - low, r = (low - at) % (2 * span);
+  return low + (r > span ? 2 * span - r : r);
+}
+
 /** Which way the line goes on screen at each point, the turns spread out so the drawing goes round like a hose. */
 function bearings(way, cam) {
   let turn = [], before = 0;
@@ -103,11 +110,13 @@ export function drawStems(data, pose, joints, cam, far, orders, partFar) {
       return;
     }
 
+    const [low, high] = s.stalk || [0, 0], folds = s.fromTip && high > low && length > drawn;      // longer than its drawing: the foot end goes on with the stalk, down and up again
     const edge = [], v = [];
     for (let i = 0; i <= Steps; i++) {
       const side = across(turn[i]), t = run[i] / max(1e-5, whole);
       let at = partly ? drawn - length * (1 - t) : drawn * t, c = line[i];
-      if (i === 0 && !partly) { c = sub(c, mul(norm(way[i]), Over * size)); at -= Over; }
+      if (folds) at = fold(drawn - length * (1 - t), low, high);
+      if (i === 0 && !partly) { c = sub(c, mul(norm(way[i]), Over * size)); if (!folds) at -= Over; }
       if (i === Steps && !dug) { c = add(c, mul(norm(way[i]), Over * size)); at += Over; }
       edge.push(add(c, mul(side, left * size * s.width)), add(c, mul(side, right * size * s.width)));
       v.push(1 - (sp.py + clamp(at, lowest, highest) * sp.ppu) / sp.h);
