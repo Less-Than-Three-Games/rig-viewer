@@ -38,6 +38,18 @@ function bearings(way, cam) {
   return turn;
 }
 
+/** Folds a vine that is not in use at its middle, like a raptor's arm: its elbow and its tip are moved while the tip is near its rest place. p: the line's points. */
+function foldUp(p, fold, joints, size) {
+  const up = i => i < 0 ? { pos: [0, 0, 0], q: [0, 0, 0, 1], grown: [size, size, size] } : { ...joints[i], grown: joints[i].scale.map(v => joints[i].lossy * v / joints[i].scale[0] * size) };
+  const tip = up(fold.parent), elbow = up(fold.elbowParent), n = p.length;
+  const own = qrot([-tip.q[0], -tip.q[1], -tip.q[2], tip.q[3]], sub(p[n - 1], tip.pos)).map((v, i) => v / tip.grown[i]);
+  const t = clamp((len(sub(own, fold.rest)) - 0.3) / 0.45, 0, 1), folded = 1 - t * t * (3 - 2 * t);
+  if (folded <= 0) return;
+  const move = (at, by, j) => add(at, qrot(j.q, by.map((v, i) => v * folded * j.grown[i])));
+  p[n - 2] = move(p[n - 2], fold.elbow, elbow);
+  p[n - 1] = move(p[n - 1], fold.tip, tip);
+}
+
 /** Ends the line where it goes into the ground (up is -z), so that what is below is not drawn. False: it is all above. */
 function cut(line, run, turn) {
   if (line[Steps][2] <= 0) return false;
@@ -62,6 +74,7 @@ export function drawStems(data, pose, joints, cam, far, orders, partFar) {
     const part = data.parts.findIndex(p => p.name === s.part), drawing = data.parts[part], sprite = drawing.sprites[0], sp = data.sprites[sprite];
     const through = s.through.map(i => joints[i]), last = through[through.length - 1], p = through.map(j => j.pos);
     if (len(s.arrive) > 0) p.splice(p.length - 1, 0, add(last.pos, qrot(last.q, mul(s.arrive, last.lossy * size))));
+    if (s.fold) foldUp(p, s.fold, joints, size);
 
     const line = [], run = [0];
     for (let i = 0; i <= Steps; i++) { line.push(along(p, i / Steps)); if (i) run.push(run[i - 1] + len(sub(line[i], line[i - 1]))); }
