@@ -638,8 +638,8 @@
    ]
   },
   {
-   "file": "Parts/ForearmR_S.png",
-   "sprite": "ForearmR",
+   "file": "Parts/ForearmL_S.png",
+   "sprite": "ForearmL",
    "x": 18,
    "y": 3521,
    "w": 138,
@@ -652,8 +652,8 @@
    ]
   },
   {
-   "file": "Parts/ForearmR_SE.png",
-   "sprite": "ForearmR",
+   "file": "Parts/ForearmL_SE.png",
+   "sprite": "ForearmL",
    "x": 266,
    "y": 3521,
    "w": 138,
@@ -666,8 +666,8 @@
    ]
   },
   {
-   "file": "Parts/ForearmR_E.png",
-   "sprite": "ForearmR",
+   "file": "Parts/ForearmL_E.png",
+   "sprite": "ForearmL",
    "x": 514,
    "y": 3521,
    "w": 138,
@@ -680,8 +680,8 @@
    ]
   },
   {
-   "file": "Parts/ForearmR_NE.png",
-   "sprite": "ForearmR",
+   "file": "Parts/ForearmL_NE.png",
+   "sprite": "ForearmL",
    "x": 762,
    "y": 3521,
    "w": 138,
@@ -694,8 +694,8 @@
    ]
   },
   {
-   "file": "Parts/ForearmR_N.png",
-   "sprite": "ForearmR",
+   "file": "Parts/ForearmL_N.png",
+   "sprite": "ForearmL",
    "x": 1010,
    "y": 3521,
    "w": 138,

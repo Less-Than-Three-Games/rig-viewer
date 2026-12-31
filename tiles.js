@@ -254,7 +254,7 @@ export function drawTiles(data, pose, turn, cam, s, orders) {
   }
   tiles.sort((a, b) => a.layer - b.layer || a.depth - b.depth);
 
-  const order = [-60, orders[armL] - 1, orders[armL] + 1, orders[armR] - 1, orders[armR] + 1, 8, 24];
+  const order = [-60, orders[armL] - 1, orders[armL] + 1, orders[armR] - 1, orders[armR] + 1, 8, 36];
   const sets = order.map(() => []);
   for (const t of tiles) square(t, size, toEye, light, sets[t.layer]);
   return sets.map((v, i) => ({ mesh: new Float32Array(v), count: v.length / 8, part, sprite: data.parts[part].sprites[0], order: order[i], pos: [0, 0, 0], alpha: pose.parts[part][1] }))

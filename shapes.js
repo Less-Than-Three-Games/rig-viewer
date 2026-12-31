@@ -1,4 +1,4 @@
-// Part shapes the artist has still to design (Asith, 2026-12-29): the template sheet has boxes for them, but the game has no pictures yet,
+// Part shapes the artist has still to design: the template sheet has boxes for them, but the game has no pictures yet,
 // so the exported rig does not know them. They are made here from the sheet's layout, to be seen on the moving rig before they go in.
 // A box for such a shape says which original it stands in for ("like") and has room round it: its size and pivot are its own.
 
