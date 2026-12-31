@@ -92,7 +92,7 @@ export function drawStems(data, pose, joints, cam, far, orders, partFar) {
       const mesh = [];
       for (let i = from; i < to; i++)
         for (const k of [0, 2, 3, 0, 3, 1]) { const n = i * 2 + k; mesh.push(...edge[n], k & 1, v[n >> 1], 1, 1, 1); }
-      return { mesh: new Float32Array(mesh), count: mesh.length / 8, part, sprite, order, pos: [0, 0, 0], alpha: 1, edge: first };
+      return { mesh: new Float32Array(mesh), count: mesh.length / 8, part, stem: index, sprite, order, pos: [0, 0, 0], alpha: 1, edge: first };
     };
 
     if (s.repeat) {
@@ -135,7 +135,7 @@ export function drawStems(data, pose, joints, cam, far, orders, partFar) {
       v.push(1 - (sp.py + clamp(at, lowest, highest) * sp.ppu) / sp.h);
     }
 
-    const depth = dot(sub(through[0].pos, [0, 0, 0]), away);
+    const depth = dot(sub(through[0].pos, s.sortBy >= 0 ? joints[s.sortBy].pos : [0, 0, 0]), away);
     if (holds >= 0) far[index] = partFar[holds];
     else if (abs(depth) > 0.025 * size) far[index] = depth > 0;
     const base = far[index] ? s.far : s.near;

@@ -258,6 +258,10 @@ export function resolve(data, pose, yaw, cam, state) {
     let order = moved?.order ?? p.order;
     if (p.depthSorted) {
       let depth = depthAt[0] * gU[0] + depthAt[1] * gU[1];                          // above 0 = farther than the body
+      if (p.depthSide >= 0) {                                                       // an arm: by its shoulder's side of the neck, and a little by where it reaches
+        const shoulder = joints[p.depthSide].pos, d = add(sub(shoulder, joints[p.depthNeck].pos), mul(sub(depthAt, shoulder), 0.35));
+        depth = d[0] * gU[0] + d[1] * gU[1];
+      }
       depth -= p.liftNear * (0 - depthAt[2]);
       if (Math.abs(depth) > 0.025 * size) state.far[index] = depth > 0;
       else if (p.levelNear) state.far[index] = false;
