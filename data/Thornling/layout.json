@@ -439,17 +439,7 @@
    "pivotPx": [
     160.0,
     290.0
-   ],
-   "variant": "Shape2",
-   "view": "",
-   "frame": 0,
-   "blur": false,
-   "like": "",
-   "settings": "Parts/Lid_S_f0.png",
-   "also": [
-    "Thornback"
-   ],
-   "tilt": 0
+   ]
   },
   {
    "file": "Parts/AddOn@Shape2_f1.png",
@@ -463,17 +453,7 @@
    "pivotPx": [
     160.0,
     290.0
-   ],
-   "variant": "Shape2",
-   "view": "",
-   "frame": 1,
-   "blur": false,
-   "like": "",
-   "settings": "Parts/Lid_S_f0.png",
-   "also": [
-    "Thornback"
-   ],
-   "tilt": 30
+   ]
   },
   {
    "file": "Parts/AddOn@Shape2_f2.png",
@@ -487,17 +467,7 @@
    "pivotPx": [
     160.0,
     290.0
-   ],
-   "variant": "Shape2",
-   "view": "",
-   "frame": 2,
-   "blur": false,
-   "like": "",
-   "settings": "Parts/Lid_S_f0.png",
-   "also": [
-    "Thornback"
-   ],
-   "tilt": 60
+   ]
   },
   {
    "file": "Parts/AddOn@Shape2_f3.png",
@@ -511,17 +481,7 @@
    "pivotPx": [
     160.0,
     290.0
-   ],
-   "variant": "Shape2",
-   "view": "",
-   "frame": 3,
-   "blur": false,
-   "like": "",
-   "settings": "Parts/Lid_S_f0.png",
-   "also": [
-    "Thornback"
-   ],
-   "tilt": 90
+   ]
   },
   {
    "file": "Parts/AddOn@Shape3_f0.png",

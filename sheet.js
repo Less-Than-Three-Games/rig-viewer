@@ -106,10 +106,10 @@ async function cut({ w: W, h: H, read }, layout, helper) {
     let touches = false;
     for (let x = 0; x < w && !touches; x++) touches = d[x * 4 + 3] > 0 || d[((h - 1) * w + x) * 4 + 3] > 0;
     for (let y = 0; y < h && !touches; y++) touches = d[y * w * 4 + 3] > 0 || d[(y * w + w - 1) * 4 + 3] > 0;
-    if (touches) edge.push(c.file);
+    if (touches && !c.tiles) edge.push(c.file);             // (a repeating picture fills its box)
     images.set(c.file, out);
   }
-  if (edge.length) warnings.push(`Art touches the edge of its box (it may be cut off): ${edge.map(f => f.replace('Parts/', '').replace('.png', '')).join(', ')}`);
+  if (edge.length) warnings.push(`Art touches the edge of its box (it may be cut off): ${edge.map(f => f.replace(/^.*\//, '').replace('.png', '')).join(', ')}`);
   if (blank === layout.cells.length) warnings.push('Every box is empty: is this the blank art layer?');
   return { images, warnings, blank };
 }
