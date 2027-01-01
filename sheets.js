@@ -1,11 +1,11 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=ec649fd4ce';
-import { bearings } from './stems.js?v=ec649fd4ce';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=d610a188c2';
+import { bearings } from './stems.js?v=d610a188c2';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
-const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03;
+const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const sum = (...v) => v.reduce(add), flatTo = (v, n) => norm(sub(v, mul(n, dot(v, n))));
@@ -171,14 +171,21 @@ export function drawSheets(data, pose, joints, cam, state, quads, orders, drawnN
     for (let i = 1; i <= n; i++) run.push(run[i - 1] + len(sub(line[i], line[i - 1])));
     const turn = bearings(line.map((_, i) => sub(line[min(n, i + 1)], line[max(0, i - 1)])), cam, true), whole = max(1e-5, run[n]), drawn = max(0.05, data.parts[part].naturalLength);
     const l = -sp.px / sp.ppu * size * wide, r = (sp.w - sp.px) / sp.ppu * size * wide;
+    // On the inside of a bend there is only room as far as the middle it turns round: drawn wider, the edge would run back over itself.
+    const half = max(0.02 * size, r - Margin * size * wide), room = [1, -1].map(hand => {
+      let a = turn.map((_, i) => { const p = max(0, i - 1), q = min(n, i + 1), d = sub(line[q], line[p]), by = (turn[q] - turn[p]) * hand, go = dot(d, cam.r) * cos(turn[i]) + dot(d, cam.u) * sin(turn[i]); return by * go > 1e-6 ? abs(go / by) : 9; });
+      a = a.map(v => min(1, v / half)); for (let k = 0; k < 2; k++) a = a.map((v, i) => 0.25 * a[max(0, i - 1)] + 0.5 * v + 0.25 * a[min(n, i + 1)]);
+      return a;
+    });
     for (let i = 0; i <= n; i++) {
       const side = sub(mul(cam.r, sin(turn[i])), mul(cam.u, cos(turn[i])));
       let c = line[i], a = drawn * run[i] / whole;
       if (i === 0) { c = sub(c, mul(norm(sub(line[1], line[0])), Over * size)); a -= Over; } else if (i === n) { c = add(c, mul(norm(sub(line[n], line[n - 1])), Over * size)); a += Over; }
       const v = 1 - (sp.py + clamp(a, -sp.py / sp.ppu, (sp.h - sp.py) / sp.ppu) * sp.ppu) / sp.h;
-      verts.push([...add(c, mul(side, l)), 0, v], [...add(c, mul(side, r)), 1, v]);
+      const mid = -l / (r - l);
+      verts.push([...add(c, mul(side, l * room[0][i])), 0, v], [...c, mid, v], [...add(c, mul(side, r * room[1][i])), 1, v]);
     }
-    mesh(part, sprite, verts, n, 1, orders[pod] + order);
+    mesh(part, sprite, verts, n, 2, orders[pod] + order);
   };
 
   // ---- the head: which drawing, how it is turned, and the face on its screen
@@ -234,7 +241,7 @@ export function drawSheets(data, pose, joints, cam, state, quads, orders, drawnN
         const r = norm(add(o, mul(d, 0.46 * s)));
         g = norm(sum(mul(g, (1 - e) * (1 - e)), mul(d, 2.2 * e * (1 - e)), mul(r, e * e)));
         const gw = w.way(g), fw = w.way(flatTo(inside, g));
-        both({ root: w.world(add(q, mul(n, 0.02 * s * e))), grow: gw, face: fw, right: cross(gw, fw), length: long, width: long * 0.31, bend: 20 - 12 * e, cup: 0.25, size }, long / 0.72);
+        both({ root: w.world(add(q, mul(n, 0.05 * s * e))), grow: gw, face: fw, right: cross(gw, fw), length: long, width: long * 0.31, bend: 20 - 12 * e, cup: 0.25, size }, long / 0.72);
       }
     });
     const end = w.way(w.along(1)), e0 = cross(end, cam.f), e1 = norm(dot(e0, e0) < 1e-4 ? cross(end, cam.u) : e0), e2 = cross(end, e1), last = w.world(w.line[Steps]);
