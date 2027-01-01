@@ -18,7 +18,7 @@ function slerp(a, b, t) {
 // ---------------------------------------------------------------- the wyrm's line (RigWyrm.cs); in its own space: x forward, y left, z up
 
 export const Length = 5.194, Radius = (Length + 0.16) / TAU, Steps = 48;
-const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Fine = 241, Up = [0, 0, 1];
+const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Tail = 2.6, Fine = 241, Up = [0, 0, 1];
 const even = through => {
   const Many = 3000, line = [], run = [0], n = through.length;
   for (let i = 0; i <= Many; i++) {
@@ -98,6 +98,16 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
   if (m > 0) {
     const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m);
     for (let i = 1; i <= Steps; i++) p[i] = add(p[i], mul(off, ease(i / foot)));
+  }
+  const lash = x.lash >= 0 ? pose.joints[x.lash] : [0, 0, 0], loose = ease(lash[0]) * m;
+  if (loose > 0) {          // the tail comes out of the coil
+    const from = Math.round((Length - Tail) / piece), aim = lash[1] * 100 * RAD, climb = (-lash[2] - p[from][2]) / (Tail - 0.3), was = p.map(v => [...v]), near = (d => atan2(sin(d), cos(d)));
+    for (let i = from, round = 0; i < Steps; i++) {
+      const old = norm(sub(was[i + 1], was[i])), t = ease((i - from + 0.5) * piece / 0.9), now = atan2(old[1], old[0]);
+      round = i === from ? (now + TAU) % TAU : round + near(now - round);
+      const to = lerp(round, aim, t);
+      p[i + 1] = add(p[i], mul(slerp(old, [cos(to), sin(to), climb * t], loose), piece));
+    }
   }
   for (let i = 1; i <= Steps; i++) p[i][2] = max(p[i][2], lerp(0.14, 0.06, i / Steps));
 
