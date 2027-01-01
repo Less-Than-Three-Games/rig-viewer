@@ -40,17 +40,17 @@ void main() {
   o = vec4(mix(vec3(1.0), mix(mix(vec3(1.0), uSun.rgb, gap * uSun.a), uShade.rgb, shade * uShade.a), here) * 0.5, 1.0);
 }`;
 const AIR_FRAG = HEAD + SEEN + `
-uniform sampler2D uBeams; uniform vec4 uHaze, uRays, uEnds; uniform float uBelow;
+uniform sampler2D uBeams; uniform vec4 uHaze, uRays, uEnds; uniform float uBelow; uniform vec2 uSlant;
 float beams(float x) { return texture(uBeams, vec2(x, 0.5)).r; }
 void main() {
   float t = uTime; vec2 s = screen(), at = land(s) + uMiddle, off = s / uLook.zw;
   float a = texture(uClouds, (at - vec2(0.22, -0.10) * t) / 13.0).r, b = texture(uClouds, (at.yx + vec2(-0.10, 0.22) * t * 0.6) / 22.1).r;
   float shape = smoothstep(0.39, 0.61, (a + b) * 0.5), away = smoothstep(0.45, 1.35, length(off * vec2(0.8, 1.0)));
   float haze = uHaze.a * away * mix(uBelow, 1.0, clamp(off.y * 0.5 + 0.5, 0.0, 1.0)) * mix(0.10, 1.0, shape);
-  vec2 fall = normalize(vec2(0.50, -0.87)), still = vec2(dot(at, vec2(0.7071, -0.7071)), s.y);
-  float across = dot(still, vec2(-fall.y, fall.x)) / 17.0;
+  vec2 fall = normalize(uSlant), still = vec2(dot(at, vec2(0.7071, -0.7071)), s.y);
+  float across = (still.x - still.y * fall.x / fall.y) * 0.87 / 17.0;      // they turn about the middle of the screen
   float beam = beams(across + t * 0.004) * (0.55 + 0.9 * beams(across * 0.61 - t * 0.007));
-  float rays = uRays.a * beam * smoothstep(-0.75, 1.0, dot(off, vec2(-0.5, 0.75))) * mix(0.35, 1.0, clamp(length(off), 0.0, 1.0));
+  float rays = uRays.a * beam * smoothstep(-0.75, 1.0, dot(off, vec2(-fall.x, 0.75))) * mix(0.35, 1.0, clamp(length(off), 0.0, 1.0));
   vec2 past = max(uEnds.xy - at, at - uEnds.zw); float here = 1.0 - smoothstep(-2.0, 2.0, max(past.x, past.y));
   o = vec4(uHaze.rgb * haze + uRays.rgb * rays, haze) * here;
 }`;
@@ -92,15 +92,19 @@ export const BROKEN_DAY = 20, CALM_DAY = 600;
 const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const clamp01 = v => Math.min(1, Math.max(0, v)), smooth = t => t * t * (3 - 2 * t), wrap = (v, n) => ((v % n) + n) % n;
 
+// where the shadow of something 1 high ends: in the middle of the night, at dawn, noon, dusk, and in the middle of the next night
+const FALLS = [[1.75, -0.90], [1.15, -0.95], [0.60, -1.00], [-0.45, -1.45], [-1.25, -1.85]];
+const two = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
+
 /** broken: 1 as the game begins, 0 once the regulator runs again. day: how far through the day it is, 0 to 1. */
 export function sky(broken, day) {
   const t = wrap(day, 1) * 4, at = Math.floor(t) % 4;
-  const racing = mix3(SKY[at], SKY[(at + 1) % 4], smooth(t % 1)), calm = mix3([1, 1, 1], [1, 0.88, 0.74], smooth(-Math.cos(day * Math.PI * 2) * 0.5 + 0.5));
+  const racing = mix3(SKY[at], SKY[(at + 1) % 4], smooth(t % 1)), evening = smooth(-Math.cos(day * Math.PI * 2) * 0.5 + 0.5), calm = mix3([1, 1, 1], [1, 0.88, 0.74], evening);
   const light = mix3(calm, racing, broken), daylight = light[0] * 0.299 + light[1] * 0.587 + light[2] * 0.114;
-  const CALM = [0.60, -1.00], DAWN = [1.15, -0.95], DUSK = [-0.45, -1.45], two = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
-  const swing = t < 1 ? two(DAWN, CALM, t) : t < 2 ? two(CALM, DUSK, t - 1) : t < 3 ? DUSK : DAWN;
-  const left = t < 2 ? 1 : t < 3 ? 3 - t : t - 3;                       // no shadows in the middle of the night, when they change sides
-  return { broken, light, daylight, sun: two(CALM, swing, broken), dark: 0.9 * mix(1, left, broken), haste: 1 + 5 * broken, day: clamp01((daylight - 0.76) * 5), night: clamp01((0.95 - daylight) * 6) };
+  // the sun (PlanetWeather.SunFall): n goes from one midnight, -1, to the next, 3
+  const n = t > 3 ? t - 4 : t, from = Math.min(3, Math.floor(n) + 1), swing = two(FALLS[from], FALLS[from + 1], n + 1 - from);
+  const left = clamp01(Math.min(n + 1, 3 - n));                         // no shadows in the middle of the night, when they change sides
+  return { broken, light, daylight, sun: two(two(FALLS[2], FALLS[3], evening), swing, broken), dark: 0.9 * mix(1, left, broken), haste: 1 + 5 * broken, day: clamp01((daylight - 0.76) * 5), night: clamp01((0.95 - daylight) * 6) };
 }
 
 // ---------------------------------------------------------------- drawing
@@ -381,7 +385,7 @@ export class MapAir {
         this.use(0, this.clouds, u.uClouds); this.use(1, this.beams, u.uBeams);
         gl.uniform4f(u.uHaze, ...m.haze.map((v, i) => v * k.light[i]), m.hazeAmount * mix(1, 0.45, high));
         gl.uniform4f(u.uRays, ...m.rays.map((v, i) => v * k.light[i]), m.rayAmount * clamp01((k.daylight - 0.80) * 8) * mix(1, 0.3, high));
-        gl.uniform1f(u.uBelow, m.hazeBelow); gl.uniform4fv(u.uEnds, this.ends);
+        gl.uniform1f(u.uBelow, m.hazeBelow); gl.uniform2f(u.uSlant, k.sun[0], k.sun[1] * Math.hypot(...d.up) - 1); gl.uniform4fv(u.uEnds, this.ends);
       });
     }
     gl.disable(gl.BLEND);

@@ -102,6 +102,7 @@ function buttons() {
   $('mine').setAttribute('aria-pressed', app.mine && app.own.size > 0);
   $('move').setAttribute('aria-pressed', app.moving);
   $('air').setAttribute('aria-pressed', app.air); $('run').setAttribute('aria-pressed', app.dayRuns);
+  $('clock').hidden = !app.air;
   $('sky').disabled = $('day').disabled = $('run').disabled = !app.air;
 }
 
@@ -132,23 +133,29 @@ function resize() {
 }
 
 const mix = (a, b, t) => a + (b - a) * t;
-const HOURS = ['Dawn', 'Noon', 'Dusk', 'Night'];
+const HOURS = ['Dawn', 'Morning', 'Noon', 'Afternoon', 'Dusk', 'Evening', 'Midnight', 'Late night'], two = n => String(Math.floor(n)).padStart(2, '0');
 /** The slider follows the day, unless a hand is on it. */
 function hours() {
   if (document.activeElement !== $('day') || app.dayRuns) $('day').value = app.day * 1000;
-  $('hour').textContent = app.brokenTo ? HOURS[Math.round(app.day * 4) % 4] : app.day > 0.25 && app.day < 0.75 ? 'Evening' : 'Noon';
+  // Broken sky: a day is 24 hours, from dawn at 6. Restored: the light goes from noon to evening and back, and there is no night.
+  const broken = app.brokenTo > 0, h = broken ? (6 + app.day * 24) % 24 : 12 + 6 * (1 - Math.abs(1 - 2 * app.day)), long = broken ? BROKEN_DAY : CALM_DAY, s = app.day * long;
+  const time = n => broken ? n.toFixed(1) : `${Math.floor(n / 60)}:${two(n % 60)}`;
+  $('time').textContent = `${two(h)}:${two(h % 1 * 60)}`;
+  $('hour').textContent = HOURS[Math.round((h + 18) % 24 / 3) % 8];
+  $('real').textContent = broken ? `${time(s)} of ${long} s` : `${time(s)} of ${time(long)} min`;
+  $('hand').setAttribute('transform', `rotate(${h * 15 + 180})`);
 }
 
 let last = 0, slow = 0, at = [1e9, 0, 1];
 function frame(now) {
   requestAnimationFrame(frame);
-  const passed = Math.min(0.1, (now - last) / 1000);
+  const real = Math.min(1, (now - last) / 1000), passed = Math.min(0.1, real);       // the day keeps real time, however slow the machine
   if (app.moving && !document.hidden) {
     // a phone that cannot keep up gets a slightly coarser picture instead of a jerky one
     slow = passed > 0.045 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 25 && (app.sharp > 0.5 || app.air && !app.light)) { if (app.air && !app.light && app.sharp < 0.9) app.light = true; else app.sharp *= 0.8; slow = 0; }
     app.time += passed; dirty = true;
-    if (app.air && app.dayRuns) app.day = (app.day + passed / mix(CALM_DAY, BROKEN_DAY, app.brokenTo)) % 1;
+    if (app.air && app.dayRuns) app.day = (app.day + real / mix(CALM_DAY, BROKEN_DAY, app.brokenTo)) % 1;
   }
   last = now;
   if (flashUntil && now > flashUntil) { flashUntil = 0; app.flash = app.flashGround = -1; dirty = true; }
