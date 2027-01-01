@@ -1,11 +1,13 @@
 // The map page: a whole planet from the game's camera, with the artist's sheet laid over it.
 import { MapRenderer, KINDS } from './mapdraw.js';
+import { MapAir, sky, BROKEN_DAY, CALM_DAY } from './mapair.js';
 import { cutSheet, partImage, canvasFor } from './sheet.js';
 import * as store from './store.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('view');
-const app = { data: null, layout: null, x: 0, y: 0, scale: 40, mine: true, moving: true, time: 0, flash: -1, flashGround: -1, own: new Map(), sharp: 1 };
-let renderer, plain, atlas, grounds = {}, bounds, dirty = true, flashUntil = 0;
+const app = { data: null, layout: null, x: 0, y: 0, scale: 40, mine: true, moving: true, time: 0, flash: -1, flashGround: -1, own: new Map(), sharp: 1,
+  air: true, light: false, broken: 1, brokenTo: 1, day: 0.25, dayRuns: true };       // air: the game's light and weather; light: spare a slow machine; broken: the sky, on its way to brokenTo; day: 0 to 1
+let renderer, air, plain, atlas, grounds = {}, bounds, dirty = true, flashUntil = 0;
 
 const get = async (url, as) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r[as](); };
 const bitmap = async url => createImageBitmap(await get(url, 'blob'), { colorSpaceConversion: 'none' });
@@ -99,6 +101,8 @@ function buttons() {
   $('mine').disabled = $('forget').disabled = !app.own.size;
   $('mine').setAttribute('aria-pressed', app.mine && app.own.size > 0);
   $('move').setAttribute('aria-pressed', app.moving);
+  $('air').setAttribute('aria-pressed', app.air); $('run').setAttribute('aria-pressed', app.dayRuns);
+  $('sky').disabled = $('day').disabled = $('run').disabled = !app.air;
 }
 
 // ---------------------------------------------------------------- the view
@@ -127,22 +131,40 @@ function resize() {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
 }
 
-let last = 0, slow = 0;
+const mix = (a, b, t) => a + (b - a) * t;
+const HOURS = ['Dawn', 'Noon', 'Dusk', 'Night'];
+/** The slider follows the day, unless a hand is on it. */
+function hours() {
+  if (document.activeElement !== $('day') || app.dayRuns) $('day').value = app.day * 1000;
+  $('hour').textContent = app.brokenTo ? HOURS[Math.round(app.day * 4) % 4] : app.day > 0.25 && app.day < 0.75 ? 'Evening' : 'Noon';
+}
+
+let last = 0, slow = 0, at = [1e9, 0, 1];
 function frame(now) {
   requestAnimationFrame(frame);
   const passed = Math.min(0.1, (now - last) / 1000);
   if (app.moving && !document.hidden) {
     // a phone that cannot keep up gets a slightly coarser picture instead of a jerky one
     slow = passed > 0.045 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 25 && app.sharp > 0.5) { app.sharp *= 0.8; slow = 0; }
+    if (slow > 25 && (app.sharp > 0.5 || app.air && !app.light)) { if (app.air && !app.light && app.sharp < 0.9) app.light = true; else app.sharp *= 0.8; slow = 0; }
     app.time += passed; dirty = true;
+    if (app.air && app.dayRuns) app.day = (app.day + passed / mix(CALM_DAY, BROKEN_DAY, app.brokenTo)) % 1;
   }
   last = now;
   if (flashUntil && now > flashUntil) { flashUntil = 0; app.flash = app.flashGround = -1; dirty = true; }
   resize();
   if (!dirty || !app.data) return;
   dirty = false;
-  renderer.draw({ x: app.x, y: app.y, scale: app.scale * ratio(), time: app.time, flash: app.flash, flashGround: app.flashGround });
+  if (app.air && app.broken !== app.brokenTo) { app.broken = clamp(app.broken + Math.sign(app.brokenTo - app.broken) * Math.max(passed, 0.01) / 2.5, 0, 1); dirty = true; }
+  const look = { x: app.x, y: app.y, scale: app.scale * ratio(), time: app.time, flash: app.flash, flashGround: app.flashGround };
+  if (!app.air) return renderer.draw(look);
+  hours();
+  Object.assign(look, { sky: sky(app.broken, app.day), light: app.light });
+  // a jump to another place is a new place at once; dragging there goes over softly
+  const far = Math.hypot(app.x - at[0], app.y - at[1]) > 30 || Math.abs(Math.log(app.scale / at[2])) > 1; at = [app.x, app.y, app.scale];
+  air.step(look, far ? null : passed);
+  if (!app.moving && !air.settled) dirty = true;
+  air.draw(look);
 }
 
 /** What is drawn at this place: the topmost picture with paint there, or the ground. */
@@ -225,6 +247,10 @@ $('go').onchange = () => {
   $('go').value = '';
 };
 $('move').onclick = () => { app.moving = !app.moving; buttons(); };
+$('air').onclick = () => { app.air = !app.air; dirty = true; buttons(); };
+$('sky').onchange = () => { app.brokenTo = $('sky').value === 'broken' ? 1 : 0; if (!app.moving) app.broken = app.brokenTo; dirty = true; };
+$('run').onclick = () => { app.dayRuns = !app.dayRuns; buttons(); };
+$('day').oninput = () => { app.dayRuns = false; app.day = $('day').value / 1000 % 1; dirty = true; buttons(); };
 $('mine').onclick = () => { app.mine = !app.mine; dress(); buttons(); };
 $('forget').onclick = async () => { if (!confirm('Remove your pictures from this device?')) return; app.own.clear(); await store.forget(`map:${app.data.planet}`); say(''); dress(); buttons(); };
 $('file').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (!files.length) return; say('Reading…'); await take(files, true); };
@@ -247,6 +273,7 @@ async function open(planet) {
     bounds = { x0: Math.min(bounds.x0, sx), x1: Math.max(bounds.x1, sx), y0: Math.min(bounds.y0, sy), y1: Math.max(bounds.y1, sy) };
   }
   renderer.load(data, controls);
+  air.load(data);
   app.data = data;
   dress();
   const go = $('go');
@@ -264,9 +291,13 @@ async function open(planet) {
   if (saved?.length) await take(saved, false);
 }
 
-window.mapViewer = { app, look, pick, draw: o => renderer.draw(o), dress, take };          // for the checks (Tools/RigViewer/check_map.py)
+window.mapViewer = { app, look, pick, draw: o => renderer.draw(o), dress, take,          // for the checks (Tools/RigViewer/check_map.py)
+  weather: (o, broken, day) => { const look = { ...o, sky: sky(broken, day) }; air.step(look, null); air.draw(look); } };
 try {
   renderer = new MapRenderer(canvas);
+  const [net, glints, clouds, beams, moods] = await Promise.all([...['net', 'glints', 'clouds', 'beams'].map(n => bitmap(`water/${n}.png`)), get('water/moods.json', 'json')]);
+  renderer.water({ net, glints, clouds, moods });
+  air = new MapAir(renderer, beams);
   const { planets } = await get('maps/index.json', 'json'), asked = new URLSearchParams(location.search).get('p');
   $('planet').append(...planets.map(p => new Option(p, p)));
   $('planet').hidden = planets.length < 2;

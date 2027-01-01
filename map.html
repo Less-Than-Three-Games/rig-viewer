@@ -65,9 +65,21 @@
     <input type="range" id="zoom" min="0" max="1000" value="0" aria-label="Zoom">
     <button id="actual">Game size</button>
     <button id="whole">Whole planet</button>
-    <button id="move" aria-pressed="true">Wind and water</button>
+    <button id="move" aria-pressed="true">Movement</button>
   </div>
-  <div class="dim">The planet as a new game finds it, every gate closed. One sheet holds every picture; boxes left empty keep the placeholder. Your pictures stay on this device. Not shown: enemies, digs, weather, coloured lights and normal maps.</div>
+  <div class="row">
+    <button id="air" aria-pressed="true">Light and weather</button>
+    <select id="sky" aria-label="The planet's sky">
+      <option value="broken">Broken sky</option>
+      <option value="calm">Restored sky</option>
+    </select>
+  </div>
+  <div class="row" id="hours">
+    <button id="run" aria-pressed="true">Day passes</button>
+    <input type="range" id="day" min="0" max="1000" value="250" aria-label="Time of day">
+    <span class="dim" id="hour"></span>
+  </div>
+  <div class="dim">The planet as a new game finds it: every gate closed, the sky broken. One sheet holds every picture; boxes left empty keep the placeholder. Your pictures stay on this device. Turn off “Light and weather” to judge your own colours: then everything is as drawn. Not shown: enemies and normal maps.</div>
 </div>
 <script type="module" src="map.js"></script>
 </body>

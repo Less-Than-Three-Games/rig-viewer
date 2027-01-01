@@ -1,0 +1,386 @@
+{
+ "Area_NatureCourt": {
+  "tint": [
+   1.02,
+   0.97,
+   0.94
+  ],
+  "contrast": 14.0,
+  "saturation": 0.0,
+  "darks": [
+   0.47,
+   0.43,
+   0.59
+  ],
+  "brights": [
+   0.6,
+   0.5,
+   0.39
+  ],
+  "vignette": 0.3,
+  "bloom": 1.0,
+  "haze": [
+   1.0,
+   0.86,
+   0.74
+  ],
+  "hazeAmount": 0.56,
+  "hazeBelow": 0.3,
+  "rays": [
+   1.0,
+   0.84,
+   0.54
+  ],
+  "rayAmount": 0.26,
+  "shade": [
+   0.68,
+   0.62,
+   0.8
+  ],
+  "shadeAmount": 0.68,
+  "sun": [
+   1.18,
+   1.04,
+   0.82
+  ],
+  "sunAmount": 1.0,
+  "glitter": 0.6,
+  "mist": 0.35
+ },
+ "Area_NatureCradle": {
+  "tint": [
+   0.95,
+   1.0,
+   1.02
+  ],
+  "contrast": 10.0,
+  "saturation": 0.0,
+  "darks": [
+   0.4,
+   0.5,
+   0.59
+  ],
+  "brights": [
+   0.55,
+   0.53,
+   0.44
+  ],
+  "vignette": 0.28,
+  "bloom": 1.0,
+  "haze": [
+   0.8,
+   0.95,
+   0.97
+  ],
+  "hazeAmount": 0.76,
+  "hazeBelow": 0.45,
+  "rays": [
+   1.0,
+   0.95,
+   0.74
+  ],
+  "rayAmount": 0.21,
+  "shade": [
+   0.54,
+   0.7,
+   0.86
+  ],
+  "shadeAmount": 0.65,
+  "sun": [
+   1.13,
+   1.08,
+   0.95
+  ],
+  "sunAmount": 0.9,
+  "glitter": 0.75,
+  "mist": 0.4
+ },
+ "Area_NatureHall": {
+  "tint": [
+   0.92,
+   0.94,
+   1.04
+  ],
+  "contrast": 12.0,
+  "saturation": -4.0,
+  "darks": [
+   0.43,
+   0.42,
+   0.64
+  ],
+  "brights": [
+   0.58,
+   0.52,
+   0.42
+  ],
+  "vignette": 0.32,
+  "bloom": 1.1,
+  "haze": [
+   0.74,
+   0.78,
+   1.0
+  ],
+  "hazeAmount": 0.62,
+  "hazeBelow": 0.45,
+  "rays": [
+   1.0,
+   0.9,
+   0.66
+  ],
+  "rayAmount": 0.4,
+  "shade": [
+   0.6,
+   0.63,
+   0.86
+  ],
+  "shadeAmount": 0.68,
+  "sun": [
+   1.15,
+   1.06,
+   0.9
+  ],
+  "sunAmount": 1.0,
+  "glitter": 0.5,
+  "mist": 0.5
+ },
+ "Area_NatureHeadwaters": {
+  "tint": [
+   0.96,
+   1.0,
+   1.03
+  ],
+  "contrast": 10.0,
+  "saturation": 4.0,
+  "darks": [
+   0.4,
+   0.5,
+   0.62
+  ],
+  "brights": [
+   0.53,
+   0.52,
+   0.48
+  ],
+  "vignette": 0.24,
+  "bloom": 0.9,
+  "haze": [
+   0.84,
+   0.95,
+   1.0
+  ],
+  "hazeAmount": 0.82,
+  "hazeBelow": 0.45,
+  "rays": [
+   0.95,
+   0.98,
+   0.92
+  ],
+  "rayAmount": 0.145,
+  "shade": [
+   0.54,
+   0.7,
+   0.94
+  ],
+  "shadeAmount": 0.65,
+  "sun": [
+   1.13,
+   1.08,
+   0.95
+  ],
+  "sunAmount": 0.7,
+  "glitter": 0.7,
+  "mist": 0.75
+ },
+ "Area_NatureLake": {
+  "tint": [
+   0.98,
+   1.0,
+   1.02
+  ],
+  "contrast": 8.0,
+  "saturation": 6.0,
+  "darks": [
+   0.42,
+   0.5,
+   0.62
+  ],
+  "brights": [
+   0.54,
+   0.52,
+   0.46
+  ],
+  "vignette": 0.22,
+  "bloom": 1.0,
+  "haze": [
+   0.86,
+   0.97,
+   1.0
+  ],
+  "hazeAmount": 0.8,
+  "hazeBelow": 0.5,
+  "rays": [
+   1.0,
+   0.96,
+   0.8
+  ],
+  "rayAmount": 0.155,
+  "shade": [
+   0.52,
+   0.66,
+   0.94
+  ],
+  "shadeAmount": 0.62,
+  "sun": [
+   1.13,
+   1.08,
+   0.95
+  ],
+  "sunAmount": 0.9,
+  "glitter": 0.9,
+  "mist": 0.55
+ },
+ "Area_NatureOrchard": {
+  "tint": [
+   1.04,
+   0.99,
+   0.95
+  ],
+  "contrast": 6.0,
+  "saturation": 6.0,
+  "darks": [
+   0.52,
+   0.45,
+   0.58
+  ],
+  "brights": [
+   0.6,
+   0.51,
+   0.41
+  ],
+  "vignette": 0.22,
+  "bloom": 1.0,
+  "haze": [
+   1.0,
+   0.88,
+   0.86
+  ],
+  "hazeAmount": 0.62,
+  "hazeBelow": 0.35,
+  "rays": [
+   1.0,
+   0.86,
+   0.62
+  ],
+  "rayAmount": 0.23,
+  "shade": [
+   0.74,
+   0.68,
+   0.88
+  ],
+  "shadeAmount": 0.6,
+  "sun": [
+   1.15,
+   1.06,
+   0.9
+  ],
+  "sunAmount": 1.0,
+  "glitter": 0.75,
+  "mist": 0.4
+ },
+ "Area_NatureRootWalk": {
+  "tint": [
+   0.93,
+   0.99,
+   0.93
+  ],
+  "contrast": 12.0,
+  "saturation": 0.0,
+  "darks": [
+   0.38,
+   0.52,
+   0.54
+  ],
+  "brights": [
+   0.58,
+   0.54,
+   0.38
+  ],
+  "vignette": 0.32,
+  "bloom": 1.0,
+  "haze": [
+   0.72,
+   0.92,
+   0.74
+  ],
+  "hazeAmount": 0.58,
+  "hazeBelow": 0.4,
+  "rays": [
+   1.0,
+   0.95,
+   0.58
+  ],
+  "rayAmount": 0.42,
+  "shade": [
+   0.5,
+   0.7,
+   0.72
+  ],
+  "shadeAmount": 0.72,
+  "sun": [
+   1.16,
+   1.12,
+   0.86
+  ],
+  "sunAmount": 1.0,
+  "glitter": 0.5,
+  "mist": 0.6
+ },
+ "Nature": {
+  "tint": [
+   1.0,
+   1.0,
+   0.98
+  ],
+  "contrast": 8.0,
+  "saturation": 4.0,
+  "darks": [
+   0.45,
+   0.5,
+   0.58
+  ],
+  "brights": [
+   0.54,
+   0.51,
+   0.45
+  ],
+  "vignette": 0.24,
+  "bloom": 0.8,
+  "haze": [
+   0.84,
+   0.95,
+   1.0
+  ],
+  "hazeAmount": 0.62,
+  "hazeBelow": 0.35,
+  "rays": [
+   1.0,
+   0.93,
+   0.68
+  ],
+  "rayAmount": 0.175,
+  "shade": [
+   0.52,
+   0.66,
+   0.94
+  ],
+  "shadeAmount": 0.62,
+  "sun": [
+   1.13,
+   1.08,
+   0.95
+  ],
+  "sunAmount": 0.8,
+  "glitter": 0.75,
+  "mist": 0.4
+ }
+}
