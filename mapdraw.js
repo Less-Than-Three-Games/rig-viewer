@@ -113,6 +113,22 @@ void main() {
   o.rgb *= mix(vec3(1.0), uSky, 0.8);
 }`;
 
+// Pulses of old light in the joints of the stone floor (Shaders/StonePulse.shader).
+const PULSE_FRAG = HEAD + `
+in vec2 vWorld; out vec4 o;
+uniform sampler2D uA, uTraces, uClouds; uniform vec4 uRect, uPulses[16]; uniform vec2 uMiddle; uniform float uBright;       // uPulses: where it set out, how far it has come, how far it goes
+void main() {
+  float stone = smoothstep(0.55, 0.75, texture(uA, (vWorld - uMiddle - uRect.xy) / uRect.zw).a), trace = min(1.0, texture(uTraces, vWorld / 8.0, -0.7).r * 1.3) * stone;
+  float ragged = (texture(uClouds, vWorld / 9.0, 3.0).r - 0.5) * 3.0, alive = smoothstep(0.34, 0.50, texture(uClouds, vWorld / 21.0 + 0.31, 3.0).r), lit = 0.0, head = 0.0;
+  for (int k = 0; k < 16; k++) {
+    vec4 p = uPulses[k]; vec2 off = abs(vWorld - uMiddle - p.xy);
+    float way = off.x + off.y, behind = p.z - way - ragged, here = smoothstep(0.0, 0.25, behind) * (1.0 - smoothstep(p.w * 0.45, max(p.w, 0.001), way)) * step(0.001, p.w);
+    lit = max(lit, here * exp(-max(behind, 0.0) / 2.6)); head = max(head, here * exp(-max(behind, 0.0) * 1.8));
+  }
+  float a = trace * lit * alive * uBright;
+  o = vec4(mix(vec3(0.42, 1.00, 0.90), vec3(0.86, 1.00, 0.97), head) * a, a * 0.7);
+}`;
+
 /** For each scale the ground's noise is used at: how many steps to a unit, and the least that is added to it. */
 const SCALES = [[1.3, 0], [4.1, 5], [2.6, 0], [1.7, 0], [0.16, 3], [0.09, 41]];
 /** hash() at the 512 x 512 whole numbers round a planet, for each scale. from: where each begins. */
@@ -140,7 +156,7 @@ export class MapRenderer {
     this.canvas = canvas;
     this.things = this.program(THING_VERT, THING_FRAG);
     this.floor = this.program(GROUND_VERT, GROUND_FRAG);
-    this.sheet = this.program(GROUND_VERT, WATER_FRAG);
+    this.sheet = this.program(GROUND_VERT, WATER_FRAG); this.pulse = this.program(GROUND_VERT, PULSE_FRAG);
     this.square = gl.createVertexArray();
     gl.bindVertexArray(this.square);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -277,7 +293,7 @@ export class MapRenderer {
   }
 
   /** The light and mist on water: { net, glints, clouds: pictures, moods: area -> AreaMood } (water.py). */
-  water({ net, glints, clouds, moods }) { this.moods = moods; this.over = [net, glints, clouds].map(picture => this.grey(picture)); }
+  water({ net, glints, clouds, traces, moods }) { this.moods = moods; this.traces = this.grey(traces); this.over = [net, glints, clouds].map(picture => this.grey(picture)); }
 
   /** A repeating grey picture, kept from the bottom up. */
   grey(picture) {
@@ -335,6 +351,31 @@ export class MapRenderer {
       const m = this.moods[g.area] || this.moods[d.planet] || { glitter: 0, mist: 0 };
       gl.bindTexture(gl.TEXTURE_2D, g.a);
       gl.uniform4fv(u.uRect, g.rect); gl.uniform4fv(u.uQuad, g.quad); gl.uniform3f(u.uMood, m.glitter, Math.min(1, m.mist * (1.6 - 0.6 * day)), day);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+
+  /** Pulses of old light along the stone's joints, from the planet's old machines (WorldPulse.cs). */
+  pulses(look, day) {
+    const gl = this.gl, { p, u } = this.pulse, d = this.data, SPEED = 5.5, REACH = 15, now = [], wrap = (v, n) => ((v % n) + n) % n;
+    if (!this.traces || !d.old) return;
+    for (const [x, y] of d.old) {
+      const own = wrap((x + d.middle[0]) * 0.731 + (y + d.middle[1]) * 0.417, 1), come = wrap(look.time + own * 97, 15 + 11 * own) * SPEED;
+      if (come < REACH + 8) now.push([Math.hypot(x * this.right[0] + y * this.right[1] - look.x, x * this.up[0] + y * this.up[1] - look.y), x, y, come, REACH]);
+    }
+    if (!now.length) return;
+    const all = new Float32Array(64);
+    now.sort((a, b) => a[0] - b[0]).slice(0, 16).forEach((v, i) => all.set(v.slice(1), i * 4));
+    gl.useProgram(p); gl.bindVertexArray(this.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform2fv(u.uMiddle, d.middle); gl.uniform2fv(u.uRight, this.right); gl.uniform2fv(u.uUp, this.up); gl.uniform4fv(u.uView, this.view(look)); gl.uniform4fv(u['uPulses[0]'], all);
+    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uTraces, 1); gl.uniform1i(u.uClouds, 2);
+    [this.traces, this.over[2]].forEach((t, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    gl.activeTexture(gl.TEXTURE0);
+    for (const g of this.grounds) {
+      const m = this.moods[g.area] || this.moods[d.planet] || {};
+      if (!m.pulses) continue;
+      gl.bindTexture(gl.TEXTURE_2D, g.a);
+      gl.uniform4fv(u.uRect, g.rect); gl.uniform4fv(u.uQuad, g.quad); gl.uniform1f(u.uBright, m.pulses * (1 - 0.2 * day));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }

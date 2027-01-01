@@ -45,7 +45,8 @@
   ],
   "sunAmount": 1.0,
   "glitter": 0.6,
-  "mist": 0.35
+  "mist": 0.35,
+  "pulses": 0.8
  },
  "Area_NatureCradle": {
   "tint": [
@@ -93,7 +94,8 @@
   ],
   "sunAmount": 0.9,
   "glitter": 0.75,
-  "mist": 0.4
+  "mist": 0.4,
+  "pulses": 0.8
  },
  "Area_NatureHall": {
   "tint": [
@@ -141,7 +143,8 @@
   ],
   "sunAmount": 1.0,
   "glitter": 0.5,
-  "mist": 0.5
+  "mist": 0.5,
+  "pulses": 0.8
  },
  "Area_NatureHeadwaters": {
   "tint": [
@@ -189,7 +192,8 @@
   ],
   "sunAmount": 0.7,
   "glitter": 0.7,
-  "mist": 0.75
+  "mist": 0.75,
+  "pulses": 0.8
  },
  "Area_NatureLake": {
   "tint": [
@@ -237,7 +241,8 @@
   ],
   "sunAmount": 0.9,
   "glitter": 0.9,
-  "mist": 0.55
+  "mist": 0.55,
+  "pulses": 0.8
  },
  "Area_NatureOrchard": {
   "tint": [
@@ -285,7 +290,8 @@
   ],
   "sunAmount": 1.0,
   "glitter": 0.75,
-  "mist": 0.4
+  "mist": 0.4,
+  "pulses": 0.8
  },
  "Area_NatureRootWalk": {
   "tint": [
@@ -333,7 +339,8 @@
   ],
   "sunAmount": 1.0,
   "glitter": 0.5,
-  "mist": 0.6
+  "mist": 0.6,
+  "pulses": 0.8
  },
  "Nature": {
   "tint": [
@@ -381,6 +388,7 @@
   ],
   "sunAmount": 0.8,
   "glitter": 0.75,
-  "mist": 0.4
+  "mist": 0.4,
+  "pulses": 0.8
  }
 }

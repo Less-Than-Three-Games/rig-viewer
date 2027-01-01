@@ -348,6 +348,7 @@ export class MapAir {
     upTo(map.split);
     map.ground(look, sun);
     map.waterLight(look, k.day, k.light);
+    map.pulses(look, k.day);
     upTo(map.starts[d.shadows]);
     // ---- the shadows: where two cross it is no darker
     if (k.dark > 0.01) {

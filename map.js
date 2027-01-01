@@ -302,8 +302,8 @@ window.mapViewer = { app, look, pick, draw: o => renderer.draw(o), dress, take, 
   weather: (o, broken, day) => { const look = { ...o, sky: sky(broken, day) }; air.step(look, null); air.draw(look); } };
 try {
   renderer = new MapRenderer(canvas);
-  const [net, glints, clouds, beams, moods] = await Promise.all([...['net', 'glints', 'clouds', 'beams'].map(n => bitmap(`water/${n}.png`)), get('water/moods.json', 'json')]);
-  renderer.water({ net, glints, clouds, moods });
+  const [net, glints, clouds, beams, traces, moods] = await Promise.all([...['net', 'glints', 'clouds', 'beams', 'traces'].map(n => bitmap(`water/${n}.png`)), get('water/moods.json', 'json')]);
+  renderer.water({ net, glints, clouds, traces, moods });
   air = new MapAir(renderer, beams);
   const { planets } = await get('maps/index.json', 'json'), asked = new URLSearchParams(location.search).get('p');
   $('planet').append(...planets.map(p => new Option(p, p)));
