@@ -5,7 +5,8 @@ import { cutSheet, partImage, canvasFor } from './sheet.js';
 import * as store from './store.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('view');
-const app = { data: null, layout: null, x: 0, y: 0, scale: 40, mine: true, moving: true, time: 0, flash: -1, flashGround: -1, own: new Map(), sharp: 1,
+const app = { data: null, layout: null, x: 0, y: 0, scale: 40, mine: true, moving: true, time: 0, flash: -1, flashGround: -1, own: new Map(), sharp: 1, gone: new Set(), chosen: null,       // gone: the pictures that are hidden, by file
+ 
   air: true, light: false, broken: 1, brokenTo: 1, day: 0.25, dayRuns: true };       // air: the game's light and weather; light: spare a slow machine; broken: the sky, on its way to brokenTo; day: 0 to 1
 let renderer, air, plain, atlas, grounds = {}, bounds, dirty = true, flashUntil = 0;
 
@@ -46,6 +47,7 @@ function dress() {
   g.drawImage(plain, 0, 0);
   for (const s of d.sprites) {
     const recipe = app.layout.copies[s.file];
+    if (app.gone.has(s.file)) { const m = s.wraps || 0; g.clearRect(s.x - m, s.y, s.w + 2 * m, s.h); continue; }       // an empty picture draws nothing, and throws no shadow
     const art = own.get(s.file) || (recipe && own.has(recipe.from) ? copyOf(own.get(recipe.from), recipe) : null);
     if (!art) continue;
     const m = s.wraps || 0;
@@ -54,6 +56,7 @@ function dress() {
     if (m) { g.drawImage(art, s.w - m, 0, m, s.h, s.x - m, s.y, m, s.h); g.drawImage(art, 0, 0, m, s.h, s.x + s.w, s.y, m, s.h); }
   }
   renderer.atlas(atlas);
+  renderer.bare = KINDS.reduce((n, k, i) => n | (app.gone.has(d.surfaces[k]) ? 1 << i : 0), 0);
   renderer.surfaces(Object.fromEntries(Object.entries(d.surfaces).map(([k, file]) => [k, own.get(file) || grounds[k]])));
   dirty = true;
 }
@@ -105,6 +108,31 @@ function buttons() {
   $('clock').hidden = !app.air;
   $('sky').disabled = $('day').disabled = $('run').disabled = !app.air;
 }
+
+// ---------------------------------------------------------------- hiding
+
+const files = () => [...app.data.sprites.map(s => s.file), ...Object.values(app.data.surfaces)];
+const family = file => { const stem = file.replace(/_[A-Za-z0-9]+\.png$/, ''); return stem === file ? [file] : files().filter(f => f.replace(/_[A-Za-z0-9]+\.png$/, '') === stem); };
+/** The picture the buttons are about, with its variants (Tree_A, Tree_B...) if they are to go along. */
+const set = () => !app.chosen ? [] : $('variants').checked ? family(app.chosen) : [app.chosen];
+const onlySet = () => { const s = set(); return s.length > 0 && files().every(f => app.gone.has(f) !== s.includes(f)); };
+
+function hide(gone) { app.gone = new Set(gone); dress(); hiding(); }
+function hiding() {
+  const s = set(), hidden = s.length > 0 && s.every(f => app.gone.has(f));
+  for (const o of $('which').options) if (o.value) o.textContent = label(o.value) + (app.gone.has(o.value) ? ' (hidden)' : '');
+  $('which').value = app.chosen || '';
+  $('hide').disabled = $('only').disabled = !s.length;
+  $('hide').textContent = hidden ? 'Show these' : 'Hide these';
+  $('only').setAttribute('aria-pressed', onlySet());
+  $('all').disabled = !app.gone.size;
+  $('variants').disabled = !app.chosen || family(app.chosen).length < 2;
+}
+$('which').onchange = () => { app.chosen = $('which').value || null; hiding(); };
+$('variants').onchange = hiding;
+$('hide').onclick = () => { const s = set(), hidden = s.every(f => app.gone.has(f)); hide(hidden ? [...app.gone].filter(f => !s.includes(f)) : [...app.gone, ...s]); };
+$('only').onclick = () => { const s = set(); hide(onlySet() ? [] : files().filter(f => !s.includes(f))); };
+$('all').onclick = () => hide([]);
 
 // ---------------------------------------------------------------- the view
 
@@ -180,6 +208,7 @@ function pick(px, py) {
   const one = canvasFor(1, 1).getContext('2d', { willReadFrequently: true });
   for (let i = d.things.length - 1; i >= d.under; i--) {
     const t = d.things[i];
+    if (app.gone.has(d.sprites[Array.isArray(t) ? t[0] : t.sprite].file)) continue;
     if (!Array.isArray(t)) {
       for (let k = 0; k + 7 < t.at.length; k += 8) {
         const [ax, ay, , , , top] = t.at.slice(k, k + 8), bx = t.at[k + 8];
@@ -200,7 +229,8 @@ function pick(px, py) {
   if (i < 0) return null;
   const g = d.grounds[i], c = app.controls[i], cx = Math.floor((gx - g.rect[0]) / g.rect[2] * g.a.w), cy = Math.floor((gy - g.rect[1]) / g.rect[3] * g.a.h), k = (cy * g.a.w + cx) * 4;
   const v = [c.a[k], c.a[k + 1], c.a[k + 2], c.a[k + 3], c.b[k], c.b[k + 1], c.b[k + 2], c.c ? c.c[k] : 0];
-  return { ground: v.indexOf(Math.max(...v)) };
+  const ground = v.indexOf(Math.max(...v));
+  return app.gone.has(d.surfaces[KINDS[ground]]) ? null : { ground };
 }
 
 const OPENS = { 4: 'Nature', 2: 'Fire', 7: 'Flux' };
@@ -210,6 +240,7 @@ function tap(px, py) {
   app.flash = hit.sprite ?? -1; app.flashGround = hit.ground ?? -1; flashUntil = performance.now() + 900; dirty = true;
   const file = hit.ground !== undefined ? app.data.surfaces[KINDS[hit.ground]] : app.data.sprites[hit.sprite].file, copy = app.layout.copies[file];
   const cell = app.layout.cells.find(c => c.file === (copy ? copy.from : file));
+  app.chosen = file; hiding();
   $('info').textContent = `${label(file)}${copy ? `, made from ${label(copy.from)}` : ''}${cell ? ` · ${cell.srcW}×${cell.srcH}` : ''}${hit.gate ? ` · gate, opens to ${OPENS[hit.gate]}` : ''}${app.own.has(copy ? copy.from : file) ? ' · yours' : ''}`;
 }
 
@@ -272,7 +303,7 @@ async function open(planet) {
   const base = `maps/${planet}/`, [data, layout, picture] = await Promise.all([get(base + 'map.json', 'json'), get(base + 'layout.json', 'json'), bitmap(base + 'atlas.webp')]);
   const controls = await Promise.all(data.grounds.map(async g => Object.fromEntries(await Promise.all(['a', 'b', 'c'].filter(k => g[k]).map(async k => [k, new Uint8Array(await get(base + g[k].file, 'arrayBuffer'))])))));
   grounds = Object.fromEntries(await Promise.all(Object.keys(data.surfaces).map(async k => [k, await bitmap(`${base}ground/${k}.webp`)])));
-  plain = picture; app.layout = layout; app.controls = controls; app.own = new Map(); app.time = 0;
+  plain = picture; app.layout = layout; app.controls = controls; app.own = new Map(); app.time = 0; app.gone = new Set(); app.chosen = null;
   atlas = canvasFor(data.atlas.w, data.atlas.h);
   bounds = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
   for (const { rect: r } of data.areas) for (const [x, y] of [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0], r[1] + r[3]], [r[0] + r[2], r[1] + r[3]]]) {
@@ -289,6 +320,10 @@ async function open(planet) {
   const group = (name, items) => { const g = document.createElement('optgroup'); g.label = name; g.append(...items); go.append(g); };
   group('Closed gates', data.gates.map((g, i) => new Option(`${g.opens}: ${g.name}`, `gate:${i}`)));
   group('Map squares', data.areas.map((a, i) => new Option(a.name.replace(planet, '').replace(/([a-z])([A-Z])/g, '$1 $2'), `area:${i}`)));
+  const which = $('which'), list = (name, items) => { const g = document.createElement('optgroup'); g.label = name; g.append(...[...new Set(items)].sort((a, b) => label(a).localeCompare(label(b))).map(f => new Option(label(f), f))); which.append(g); };
+  which.innerHTML = ''; which.append(new Option('Tap a picture, or pick one…', ''));
+  list('Things', data.sprites.map(s => s.file)); list('Ground', Object.values(data.surfaces));
+  hiding();
   $('template').href = base + 'template.png'; $('template').download = `${planet}_map_template.png`;
   const q = new URLSearchParams(location.search);
   if (q.has('x')) look(+q.get('x'), +q.get('y'), box().height / (2 * +(q.get('size') || 5))); else whole();

@@ -41,7 +41,7 @@ void main() {
 }`;
 const GROUND_FRAG = HEAD + `
 in vec2 vWorld; out vec4 o;
-uniform sampler2D uA, uB, uC; uniform sampler2DArray uArt, uDice; uniform ivec2 uFrom[6]; uniform vec4 uRect; uniform vec2 uMiddle, uRight, uUp; uniform float uTime, uFlash; uniform vec3 uLight;
+uniform sampler2D uA, uB, uC; uniform sampler2DArray uArt, uDice; uniform ivec2 uFrom[6]; uniform vec4 uRect; uniform vec2 uMiddle, uRight, uUp; uniform float uTime, uFlash; uniform vec3 uLight; uniform int uBare;       // uBare: one bit to a kind that is hidden
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -85,6 +85,7 @@ void main() {
   c *= 0.92 + 0.16 * still(world * 0.16 + 3.0, 4);
   c = mix(c, c * vec3(0.90, 1.02, 0.86), clamp(still(world * 0.09 + 41.0, 5) * 2.0 - 0.8, 0.0, 1.0));
   c = mix(c, c * vec3(0.50, 0.66, 0.72), smoothstep(0.1, 0.9, b.a));
+  if ((uBare >> best & 1) == 1) c = vec3(0.36, 0.37, 0.41);
   if (uFlash == float(best)) c = mix(c, vec3(1.0, 0.25, 0.8), 0.5);
   o = vec4(c * uLight, 1.0);
 }`;
@@ -327,7 +328,7 @@ export class MapRenderer {
     const gl = this.gl, { p, u } = this.floor;
     gl.useProgram(p); gl.bindVertexArray(this.square); gl.disable(gl.BLEND);
     gl.uniform2fv(u.uMiddle, this.data.middle); gl.uniform2fv(u.uRight, this.right); gl.uniform2fv(u.uUp, this.up); gl.uniform4fv(u.uView, this.view(look));
-    gl.uniform1f(u.uTime, look.time); gl.uniform1f(u.uFlash, look.flashGround ?? -1); gl.uniform3fv(u.uLight, light);
+    gl.uniform1f(u.uTime, look.time); gl.uniform1f(u.uFlash, look.flashGround ?? -1); gl.uniform3fv(u.uLight, light); gl.uniform1i(u.uBare, this.bare || 0);
     gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.uniform1i(u.uC, 2); gl.uniform1i(u.uArt, 3); gl.uniform1i(u.uDice, 4); gl.uniform2iv(u['uFrom[0]'], this.from);
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.dice);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.art);
@@ -340,7 +341,7 @@ export class MapRenderer {
 
   /** The light and mist on water. day: how light it is, 0 to 1; sky: the colour of its light (WorldAir.Water). */
   waterLight(look, day = 1, sky = [1, 1, 1]) {
-    if (!this.over) return;
+    if (!this.over || this.bare & 1) return;                // (no water, no light on it)
     const gl = this.gl, { p, u } = this.sheet, d = this.data;
     gl.useProgram(p); gl.bindVertexArray(this.square); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform2fv(u.uMiddle, d.middle); gl.uniform2fv(u.uRight, this.right); gl.uniform2fv(u.uUp, this.up); gl.uniform4fv(u.uView, this.view(look)); gl.uniform1f(u.uTime, look.time);
@@ -358,7 +359,7 @@ export class MapRenderer {
   /** Pulses of old light along the stone's joints, from the planet's old machines (WorldPulse.cs). */
   pulses(look, day) {
     const gl = this.gl, { p, u } = this.pulse, d = this.data, SPEED = 5.5, REACH = 15, now = [], wrap = (v, n) => ((v % n) + n) % n;
-    if (!this.traces || !d.old) return;
+    if (!this.traces || !d.old || this.bare & 8) return;    // (nor pulses without the stone)
     for (const [x, y] of d.old) {
       const own = wrap((x + d.middle[0]) * 0.731 + (y + d.middle[1]) * 0.417, 1), come = wrap(look.time + own * 97, 15 + 11 * own) * SPEED;
       if (come < REACH + 8) now.push([Math.hypot(x * this.right[0] + y * this.right[1] - look.x, x * this.up[0] + y * this.up[1] - look.y), x, y, come, REACH]);
