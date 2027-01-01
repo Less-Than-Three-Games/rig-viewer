@@ -182,7 +182,8 @@ export function resolve(data, pose, yaw, cam, state) {
       let view = 0, other = false;
       if (p.views > 1) {
         const f = qrot(j.q, [1, 0, 0]);
-        const degrees = Math.atan2(f[0] * gU[0] + f[1] * gU[1], f[0] * gR[0] + f[1] * gR[1]) / RAD;
+        let degrees = Math.atan2(f[0] * gU[0] + f[1] * gU[1], f[0] * gR[0] + f[1] * gR[1]) / RAD;
+        if (data.rollsOver && axis[2] > -0.5 * len(axis)) degrees = -90 - Math.atan2(-dot(camF, qrot(j.q, [0, 1, 0])), -dot(camF, f)) / RAD;      // tipped well over: the side the camera really sees
         state.facing[index] = state.facing[index] < 0 ? Math.round(repeat(degrees, 360) / 45) % 8 : quantise(degrees, state.facing[index], 4);
         view = VIEW_OF[state.facing[index]];
         flipX = other = FLIP_OF[state.facing[index]];
