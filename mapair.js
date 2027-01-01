@@ -234,12 +234,6 @@ export class MapAir {
         const up = wrap(time * e.speed * (1 + broken * 3) + i * 0.618, 1), jx = broken * 0.18 * Math.sin(time * 23 + i * 5.1), jy = broken * 0.18 * Math.sin(time * 19 + i * 3.7);
         show(Math.sin(i * 2.4 + time * 0.7) * e.spread + jx, e.from + up * e.rise + jy, e.size, e.size, c, c[3] * Math.sin(up * Math.PI) * dark);
       }
-    } else if (e.kind === 'Sparks') {
-      const turn = 3.2 + 2.2 * chance(e.x), age = wrap(time + e.x, turn) * 1.8;
-      if (age < 1) for (let i = 0; i < e.count; i++) {
-        const angle = i * 2.4, out = 0.35 + i % 3 * 0.18;
-        show(Math.cos(angle) * out * age, e.from + Math.abs(Math.sin(angle)) * out * 2 * age - 1.3 * age * age, e.size, e.size, e.colour, e.colour[3] * (1 - age));
-      }
     } else if (e.kind === 'Glints') {
       const spots = e.spots.length / 2;
       for (let i = 0; i < e.count; i++) {
@@ -333,8 +327,10 @@ export class MapAir {
     const last = this.used;
     for (const kind of ['cloud', 'petal']) for (const p of this.drift) if (p.kind === kind) {
       const [x, y] = this.seen(p.x + p.rect[0], p.y + p.rect[1]), { right: r, up: u } = d;
-      if (kind === 'cloud') this.bit(p.sprite, x, y, r[0] * p.size, u[0] * p.size, r[1] * p.size, u[1] * p.size, 1, 1, 1, 0.16, true);
-      else this.bit(p.sprite, x, y, 1, 0, 0, 1, 1, 0.96, 0.82, 0.85, true);
+      // out towards the edge of the area and in again on the far side, so nobody sees it change sides
+      const edge = clamp01(Math.min(p.x, p.y, p.rect[2] - p.x, p.rect[3] - p.y) / (kind === 'cloud' ? 6 : 1.5)), show = edge * edge * (3 - 2 * edge);
+      if (kind === 'cloud') this.bit(p.sprite, x, y, r[0] * p.size, u[0] * p.size, r[1] * p.size, u[1] * p.size, 1, 1, 1, 0.16 * show, true);
+      else this.bit(p.sprite, x, y, 1, 0, 0, 1, 1, 0.96, 0.82, 0.85 * show, true);
     }
     this.flies(look, h);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bits); gl.bufferData(gl.ARRAY_BUFFER, this.room.subarray(0, this.used * FLOATS), gl.STREAM_DRAW);
@@ -385,7 +381,7 @@ export class MapAir {
       this.full(this.air, seen, u => {
         this.use(0, this.clouds, u.uClouds); this.use(1, this.beams, u.uBeams);
         gl.uniform4f(u.uHaze, ...m.haze.map((v, i) => v * k.light[i]), m.hazeAmount * mix(1, 0.45, high));
-        gl.uniform4f(u.uRays, ...m.rays.map((v, i) => v * k.light[i]), m.rayAmount * clamp01((k.daylight - 0.80) * 8) * mix(1, 0.3, high));
+        gl.uniform4f(u.uRays, ...m.rays.map((v, i) => v * k.light[i]), m.rayAmount * clamp01((k.daylight - 0.80) * 8) * Math.min(1, k.dark / 0.9) * mix(1, 0.3, high));
         gl.uniform1f(u.uBelow, m.hazeBelow); gl.uniform2f(u.uSlant, k.sun[0], k.sun[1] * Math.hypot(...d.up) - 1); gl.uniform4fv(u.uEnds, this.ends);
       });
     }
