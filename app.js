@@ -1,8 +1,8 @@
-import { camera, poseAt, resolve, advance, makeState, toPaint, add, mul, sub, dot } from './rig.js';
-import { Renderer } from './render.js';
-import { cutSheet, partImage, canvasFor } from './sheet.js';
-import { addShapes, fillShapes, progress, widerDepth } from './shapes.js';
-import * as store from './store.js';
+import { camera, poseAt, resolve, advance, makeState, toPaint, add, mul, sub, dot } from './rig.js?v=ec649fd4ce';
+import { Renderer } from './render.js?v=ec649fd4ce';
+import { cutSheet, partImage, canvasFor } from './sheet.js?v=ec649fd4ce';
+import { addShapes, fillShapes, progress, widerDepth } from './shapes.js?v=ec649fd4ce';
+import * as store from './store.js?v=ec649fd4ce';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('view');
@@ -516,7 +516,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const first = names.includes(params.get('c')) ? params.get('c') : names.includes('Spintop') ? 'Spintop' : names[0];
   $('creature').value = first;
-  if (params.has('check')) { (await import('./check.js')).run(renderer, app.index); return; }
+  if (params.has('check')) { (await import('./check.js?v=ec649fd4ce')).run(renderer, app.index); return; }
   setYaw(params.has('yaw') ? +params.get('yaw') : -135);
   requestAnimationFrame(frame);
   await choose(first);
