@@ -1,8 +1,8 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=d610a188c2';
-import { bearings } from './stems.js?v=d610a188c2';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=453a8d0032';
+import { bearings } from './stems.js?v=453a8d0032';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
 const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
@@ -18,7 +18,7 @@ function slerp(a, b, t) {
 // ---------------------------------------------------------------- the wyrm's line (RigWyrm.cs); in its own space: x forward, y left, z up
 
 export const Length = 5.194, Radius = (Length + 0.16) / TAU, Steps = 48;
-const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Tail = 2.6, Fine = 241, Up = [0, 0, 1];
+const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Tail = 2.2, Fine = 241, Swing = 0.9, Foot = 2.25, Up = [0, 0, 1];
 const even = through => {
   const Many = 3000, line = [], run = [0], n = through.length;
   for (let i = 0; i <= Many; i++) {
@@ -33,22 +33,32 @@ const even = through => {
   return out;
 };
 const on = (line, s) => { const f = clamp(s / Length, 0, 1) * (Fine - 1), i = min(Fine - 2, Math.floor(f)); return mix(line[i], line[i + 1], f - i); };
-let rest, stand;
+let rest, stand, wound;
+const near = d => atan2(sin(d), cos(d));
 function lines() {
   rest ??= even([[0.72, 0, 1.80], [0.46, 0, 1.74], [0.28, 0.16, 1.40], [-0.02, 0.20, 1.06], [-0.34, -0.04, 1.02], [-0.64, -0.26, 1.28], [-0.94, -0.12, 1.52], [-1.20, 0.20, 1.34], [-1.48, 0.24, 1.02], [-1.78, 0.02, 1.04],
     [-2.06, -0.24, 1.26], [-2.36, -0.16, 1.46], [-2.60, 0.08, 1.34], [-2.82, 0.14, 1.20]]);
-  stand ??= even([[0.34, 0, 1.98], [0.10, 0.02, 1.92], [-0.10, 0.09, 1.62], [-0.13, 0.06, 1.26], [-0.02, -0.05, 0.90], [0.16, -0.08, 0.56], [0.38, 0, 0.27], [0.46, 0.22, 0.12], [0.27, 0.46, 0.10], [0.06, 0.58, 0.10], [-0.18, 0.59, 0.10],
-    [-0.41, 0.51, 0.10], [-0.58, 0.34, 0.10], [-0.67, 0.10, 0.10], [-0.66, -0.15, 0.10], [-0.56, -0.37, 0.10], [-0.37, -0.53, 0.10], [-0.14, -0.60, 0.10], [0.10, -0.56, 0.10], [0.30, -0.43, 0.10], [0.44, -0.22, 0.10], [0.48, 0.02, 0.10]]);
+  stand ??= even([[0.36, 0, 1.98], [0.13, 0, 1.99], [-0.08, 0.01, 1.80], [-0.17, 0.01, 1.46], [-0.17, 0, 1.10], [-0.10, -0.02, 0.74], [-0.03, -0.06, 0.42], [-0.10, -0.06, 0.18], [-0.27, 0.05, 0.11], [-0.38, 0.25, 0.10], [-0.38, 0.48, 0.10],
+    [-0.25, 0.69, 0.10], [-0.02, 0.80, 0.10], [0.24, 0.79, 0.10], [0.49, 0.66, 0.10], [0.68, 0.43, 0.10], [0.77, 0.14, 0.10], [0.77, -0.17, 0.11], [0.67, -0.46, 0.14], [0.48, -0.70, 0.20], [0.25, -0.85, 0.29]]);
 }
-const stood = (s, phase) => {
-  const q = on(stand, s), h = clamp((q[2] - 0.12) / 1.9, 0, 1), end = ease((s - Length + 0.55) / 0.55);
-  return add(q, [0.04 * h * sin(2 * phase - 2 * h), 0.07 * h * sin(phase - 2.2 * h), 0.26 * end + 0.05 * end * sin(phase)]);
+/** How far the coil has wound round (radians) at each piece of the standing line: none on the trunk. */
+function winding() {
+  const out = [], piece = Length / Steps; let was = PI;
+  for (let i = 0; i < Steps; i++) { const s = (i + 0.5) * piece, d = sub(on(stand, s + 0.05), on(stand, s - 0.05)); if (s > Foot) was += near(atan2(d[1], d[0]) - was); out.push(was - PI); }
+  return out;
+}
+const stood = (s, phase) => {          // it bobs, and a slow wave runs out along the free end of its tail
+  const q = on(stand, s), h = clamp((q[2] - 0.12) / 1.9, 0, 1), tail = ease((s - 3.3) / 1.9);
+  return add(q, [-0.05 * h * sin(phase - 0.6) + 0.20 * tail * sin(phase - 2.6), 0.03 * h * sin(phase - 1.2) + 0.26 * tail * sin(phase - 1.6), 0.07 * h * sin(phase) + tail * (0.10 + 0.15 * sin(phase - 2))]);
 };
+
+/** From swimming to standing (w 0..1). turn: how much further round the swimming line points here than the standing one. Turned that way, it always winds up and unwinds the same way round. */
+function unwind(da, db, w, turn) { const r = (v, t) => [v[0] * cos(t) - v[1] * sin(t), v[0] * sin(t) + v[1] * cos(t), v[2]]; return slerp(r(da, -turn * w), r(db, turn * (1 - w)), w); }
 
 /** Its sway goes on by itself (RigWyrm's _phase). */
 export function advanceWyrm(data, pose, state, dt) {
   const coil = pose.joints[data.extras.wyrm.coil];
-  state.phase = (state.phase + dt * TAU * lerp(0.9, 0.34, ease(coil[0]))) % (20 * PI);
+  state.phase = (state.phase + dt * TAU * lerp(0.9, 0.5, ease(coil[0]))) % (20 * PI);
 }
 
 /**
@@ -56,7 +66,7 @@ export function advanceWyrm(data, pose, state, dt) {
  * joints: posed and turned to the heading, changed here. turn: the heading as a quaternion.
  */
 export function layWyrm(data, pose, joints, turn, cam, state) {
-  lines();
+  lines(); wound ??= winding();
   const x = data.extras.wyrm, size = data.scale, ctl = pose.joints[x.coil], trail = pose.joints[x.trail], headAt = joints[x.head];
   const back = [-turn[0], -turn[1], -turn[2], turn[3]], flip = v => [v[0], v[1], -v[2]];
   const own = v => flip(qrot(back, v)), way = v => qrot(turn, flip(v)), world = p => mul(way(p), size);
@@ -76,7 +86,7 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
     at = mix(at, where, hold); fore = slerp(fore, looks, hold); crown = slerp(crown, top, hold);
   }
   crown = flatTo(crown, fore);
-  const left = cross(crown, fore);
+  let left = cross(crown, fore);
 
   const piece = Length / Steps, a = [], b = [], p = [];
   for (let i = 0; i <= Steps; i++) {
@@ -86,31 +96,39 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
     b.push(stood(s, phase));
   }
   p.push(sub(sub(at, mul(fore, 0.16)), mul(crown, 0.02)));
+  const sp = x.spin >= 0 ? pose.joints[x.spin] : [0, 0, 0], curl = -sp[2] * 100 * RAD, taut = ease(abs(sp[2]) / 0.6), turned = atan2(sp[1], 1 + sp[0]);
   const trails = away * (1 - ease(u / 0.3));
   for (let i = 0; i < Steps; i++) {
     let da = sub(a[i + 1], a[i]), db = sub(b[i + 1], b[i]);
     const s = (i + 0.5) * piece;
-    if (trails) { const t = trails * ease(s / 0.9); da = [da[0] * cos(t) - da[1] * sin(t), da[0] * sin(t) + da[1] * cos(t), da[2]]; }
+    if (taut) da = slerp(da, [-1, 0, -0.14], taut);          // thrown round, it is pulled straight, and bends only by how far its tail is behind
+    if (trails || curl) { const t = trails * ease(s / 0.9) + curl * s / Length; da = [da[0] * cos(t) - da[1] * sin(t), da[0] * sin(t) + da[1] * cos(t), da[2]]; }
     const lies = fall * (1 - ease((s - Reared + 0.4) / 0.8));
     if (lies > 0) db = slerp(db, [-0.95, 0.30 * cos(2.6 * s), 0], lies);
-    p.push(add(p[i], mul(m <= 0 ? norm(da) : m >= 1 ? norm(db) : slerp(da, db, m), piece)));
+    p.push(add(p[i], mul(m <= 0 ? norm(da) : m >= 1 ? norm(db) : (sp[2] > 0 ? unwind(da, db, m, curl * s / Length - wound[i]) : slerp(da, db, m)), piece)));
   }
   if (m > 0) {
     const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m);
     for (let i = 1; i <= Steps; i++) p[i] = add(p[i], mul(off, ease(i / foot)));
   }
   const lash = x.lash >= 0 ? pose.joints[x.lash] : [0, 0, 0], loose = ease(lash[0]) * m;
+  if (loose > 0) for (let i = 1; i <= Steps; i++) p[i][0] += 0.4 * loose * ease(i / Math.round(Reared / piece));          // the coil slides forward with it
   if (loose > 0) {          // the tail comes out of the coil
-    const from = Math.round((Length - Tail) / piece), aim = lash[1] * 100 * RAD, climb = (-lash[2] - p[from][2]) / (Tail - 0.3), was = p.map(v => [...v]), near = (d => atan2(sin(d), cos(d)));
+    const from = Math.round((Length - Tail) / piece), aim = lash[1] * 100 * RAD, climb = (-lash[2] - p[from][2]) / (Tail - 0.3), was = p.map(v => [...v]);
     for (let i = from, round = 0; i < Steps; i++) {
-      const old = norm(sub(was[i + 1], was[i])), t = ease((i - from + 0.5) * piece / 0.9), now = atan2(old[1], old[0]);
-      round = i === from ? (now + TAU) % TAU : round + near(now - round);
+      const old = norm(sub(was[i + 1], was[i])), t = ease((i - from + 0.5) * piece / 0.6), now = atan2(old[1], old[0]);
+      round = i === from ? now : round + near(now - round);
       const to = lerp(round, aim, t);
       p[i + 1] = add(p[i], mul(slerp(old, [cos(to), sin(to), climb * t], loose), piece));
     }
   }
   for (let i = 1; i <= Steps; i++) p[i][2] = max(p[i][2], lerp(0.14, 0.06, i / Steps));
 
+  if (sp[0] || sp[1]) {          // thrown round: everything turns about its middle
+    const c1 = cos(turned), s1 = sin(turned), back1 = Swing * taut * (1 - c1) / 2, r = v => [v[0] * c1 - v[1] * s1, v[0] * s1 + v[1] * c1, v[2]], put1 = v => sub(r(v), [back1, 0, 0]);
+    for (let i = 0; i <= Steps; i++) p[i] = put1(p[i]);
+    at = put1(at); fore = r(fore); crown = r(crown); left = r(left);
+  }
   const point = share => { const f = clamp(share, 0, 1) * Steps, i = min(Steps - 1, Math.floor(f)); return mix(p[i], p[i + 1], f - i); };
   const along = share => norm(sub(point(share + 0.02), point(share - 0.02)));
   Object.assign(state, { line: p, standing: m, round: u, middle: c, face: Z, point, along, world, way });
@@ -234,7 +252,7 @@ export function drawSheets(data, pose, joints, cam, state, quads, orders, drawnN
       const q = w.point(share), d = w.along(share), o = flatTo(sub(q, w.middle), n), e = ease((w.round - share * 0.45) / 0.55), long = (0.46 - 0.030 * j) * (1 + (0.45 + 0.07 * j) * shut);
       const inside = add(mul(mix([0.3, 0, 1], [1, 0, 0.35], clamp(m * min(1, abs(d[2]) * 1.3), 0, 1)), 1 - e), mul(n, e));
       let across = cross(Up, mul(d, -1));
-      across = dot(across, across) < 0.02 ? [0, 1, 0] : slerp(across, [0, 1, 0], m * abs(d[2]));
+      across = dot(across, across) < 0.02 ? [0, 1, 0] : slerp(across, [0, across[1] < 0 ? -1 : 1, 0], m * abs(d[2]));
       for (const s of [-1, 1]) {
         let g = add(mul(across, s), [0, 0, 0.36]);
         g = norm(add(sub(g, mul(d, dot(g, d))), mul(d, 0.35)));

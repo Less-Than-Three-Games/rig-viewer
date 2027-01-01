@@ -1,7 +1,7 @@
 // Fixelate's wings, dress and cuffs: 184 separate squares cut from one picture of five. A port of Scripts/Rig/RigTiles.cs;
 // when that changes, change this to match and run the self-check (index.html?check&c=Fixelate).
 // Left out: the thrown panel (the squares stay on her) and the jolt of a blow.
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=d610a188c2';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=453a8d0032';
 
 const Size = 1.2, Lift = 0.12, Thick = 0.028, Turn = Math.PI * 2;
 const RowCount = [7, 9, 11, 13, 13, 13];
