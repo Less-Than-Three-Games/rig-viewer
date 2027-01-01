@@ -186,7 +186,7 @@ export class Renderer {
       }
       gl.bufferData(gl.ARRAY_BUFFER, q.mesh || data, gl.STREAM_DRAW);
       if (q.mesh) gl.uniform4f(u.uLocal, 1, -1, 0, 1); else gl.uniform4f(u.uLocal, 2 * (x1 - x0), 2 * (y0 - y1), 2 * x0, 2 * y1);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sp.depth || this.gray);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, !q.flat && sp.depth || this.gray);          // (a flat sheet bent in 3D is where it is: no depth map)
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, painted ? sp.paint.tex : sp.tex);
       gl.uniform1i(u.uRecolor, !!s && !painted);
       gl.uniform1f(u.uAlpha, q.alpha);

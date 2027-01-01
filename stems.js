@@ -26,15 +26,20 @@ function fold(at, low, high) {
 }
 
 /** Which way the line goes on screen at each point, the turns spread out so the drawing goes round like a hose. */
-function bearings(way, cam) {
+export function bearings(way, cam, laysOver) {
+  const last = way.length - 1;
   let turn = [], before = 0;
-  for (let i = 0; i <= Steps; i++) {
+  for (let i = 0; i <= last; i++) {
     const x = dot(way[i], cam.r), y = dot(way[i], cam.u);
     let a = x * x + y * y > 1e-7 ? atan2(y, x) : i ? before : PI / 2;
-    if (i) a = before + deltaAngle(a - before);
+    if (i) {
+      let by = deltaAngle(a - before);
+      if (laysOver && abs(by) > PI / 2) by -= PI * Math.sign(by);          // where it doubles back on itself it is laid back over itself, not turned round
+      a = before + by;
+    }
     turn.push(before = a);
   }
-  for (let pass = 0; pass < 4; pass++) turn = turn.map((t, i) => 0.25 * turn[max(0, i - 1)] + 0.5 * t + 0.25 * turn[min(Steps, i + 1)]);
+  for (let pass = 0; pass < 4; pass++) turn = turn.map((t, i) => 0.25 * turn[max(0, i - 1)] + 0.5 * t + 0.25 * turn[min(last, i + 1)]);
   return turn;
 }
 
@@ -78,7 +83,7 @@ export function drawStems(data, pose, joints, cam, far, orders, partFar) {
 
     const line = [], run = [0];
     for (let i = 0; i <= Steps; i++) { line.push(along(p, i / Steps)); if (i) run.push(run[i - 1] + len(sub(line[i], line[i - 1]))); }
-    const way = line.map((_, i) => sub(line[min(Steps, i + 1)], line[max(0, i - 1)])), turn = bearings(way, cam);
+    const way = line.map((_, i) => sub(line[min(Steps, i + 1)], line[max(0, i - 1)])), turn = bearings(way, cam, s.laysOver);
     const whole = run[Steps], length = whole / max(1e-4, size), drawn = max(0.05, drawing.naturalLength), partly = s.fromTip && length < drawn;
     const left = -sp.px / sp.ppu, right = (sp.w - sp.px) / sp.ppu, lowest = -sp.py / sp.ppu, highest = (sp.h - sp.py) / sp.ppu;
 
@@ -92,7 +97,7 @@ export function drawStems(data, pose, joints, cam, far, orders, partFar) {
       const mesh = [];
       for (let i = from; i < to; i++)
         for (const k of [0, 2, 3, 0, 3, 1]) { const n = i * 2 + k; mesh.push(...edge[n], k & 1, v[n >> 1], 1, 1, 1); }
-      return { mesh: new Float32Array(mesh), count: mesh.length / 8, part, stem: index, sprite, order, pos: [0, 0, 0], alpha: 1, edge: first };
+      return { mesh: new Float32Array(mesh), count: mesh.length / 8, part, stem: index, sprite, order, pos: [0, 0, 0], alpha: 1, edge: first, flat: s.laysOver };
     };
 
     if (s.repeat) {

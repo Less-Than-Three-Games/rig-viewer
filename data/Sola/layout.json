@@ -1,0 +1,165 @@
+{
+ "version": 2,
+ "creature": "Sola",
+ "scale": 1,
+ "sheet": {
+  "w": 1896,
+  "h": 2521
+ },
+ "cells": [
+  {
+   "file": "Parts/Pod_f0.png",
+   "sprite": "Pod",
+   "x": 18,
+   "y": 549,
+   "w": 194,
+   "h": 190,
+   "srcW": 194,
+   "srcH": 190,
+   "pivotPx": [
+    104.0,
+    95.0
+   ]
+  },
+  {
+   "file": "Parts/Pod_f1.png",
+   "sprite": "Pod",
+   "x": 266,
+   "y": 549,
+   "w": 194,
+   "h": 190,
+   "srcW": 194,
+   "srcH": 190,
+   "pivotPx": [
+    104.0,
+    95.0
+   ]
+  },
+  {
+   "file": "Parts/Pod_f2.png",
+   "sprite": "Pod",
+   "x": 514,
+   "y": 549,
+   "w": 194,
+   "h": 190,
+   "srcW": 194,
+   "srcH": 190,
+   "pivotPx": [
+    104.0,
+    95.0
+   ]
+  },
+  {
+   "file": "Parts/Pod_f3.png",
+   "sprite": "Pod",
+   "x": 762,
+   "y": 549,
+   "w": 194,
+   "h": 190,
+   "srcW": 194,
+   "srcH": 190,
+   "pivotPx": [
+    104.0,
+    95.0
+   ]
+  },
+  {
+   "file": "Parts/Pod_f4.png",
+   "sprite": "Pod",
+   "x": 1010,
+   "y": 549,
+   "w": 194,
+   "h": 190,
+   "srcW": 194,
+   "srcH": 190,
+   "pivotPx": [
+    104.0,
+    95.0
+   ]
+  },
+  {
+   "file": "Parts/Pod_f5.png",
+   "sprite": "Pod",
+   "x": 1258,
+   "y": 549,
+   "w": 194,
+   "h": 190,
+   "srcW": 194,
+   "srcH": 190,
+   "pivotPx": [
+    104.0,
+    95.0
+   ]
+  },
+  {
+   "file": "Parts/Petal.png",
+   "sprite": "Petal",
+   "x": 18,
+   "y": 867,
+   "w": 178,
+   "h": 225,
+   "srcW": 178,
+   "srcH": 225,
+   "pivotPx": [
+    89.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/PetalBack.png",
+   "sprite": "PetalBack",
+   "x": 18,
+   "y": 1220,
+   "w": 178,
+   "h": 225,
+   "srcW": 178,
+   "srcH": 225,
+   "pivotPx": [
+    89.0,
+    182.0
+   ]
+  },
+  {
+   "file": "Parts/Leaf.png",
+   "sprite": "Leaf",
+   "x": 18,
+   "y": 1573,
+   "w": 124,
+   "h": 152,
+   "srcW": 124,
+   "srcH": 152,
+   "pivotPx": [
+    62.0,
+    109.0
+   ]
+  },
+  {
+   "file": "Parts/Stem.png",
+   "sprite": "Stem",
+   "x": 18,
+   "y": 1853,
+   "w": 114,
+   "h": 344,
+   "srcW": 114,
+   "srcH": 344,
+   "pivotPx": [
+    57.0,
+    302.0
+   ]
+  },
+  {
+   "file": "Parts/Seed.png",
+   "sprite": "Seed",
+   "x": 18,
+   "y": 2325,
+   "w": 110,
+   "h": 110,
+   "srcW": 110,
+   "srcH": 110,
+   "pivotPx": [
+    55.0,
+    55.0
+   ]
+  }
+ ]
+}

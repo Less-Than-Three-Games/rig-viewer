@@ -3,6 +3,7 @@
 // change this to match and run the self-check (index.html?check).
 import { tileState, advanceTiles, drawTiles } from './tiles.js';
 import { drawStems } from './stems.js';
+import { layWyrm, drawSheets, advanceWyrm } from './sheets.js';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -96,7 +97,7 @@ export function toPaint(data, p, worn) {
 }
 
 export function makeState(data) {
-  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), behindArm: [], angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [], out: [] };
+  return { facing: data.parts.map(() => -1), far: data.parts.map(() => false), behindArm: [], angle: [], ballTurns: 0, rev: 0, variant: {}, face: null, order: [], yaw: 0, tiles: tileState(), stems: [], out: [], sheets: { pod: -1, phase: 0, tips: [] } };
 }
 
 /**
@@ -110,6 +111,8 @@ export function resolve(data, pose, yaw, cam, state) {
     const q = qmul(turn, j.slice(3, 7));
     return { pos: mul(qrot(turn, j.slice(0, 3)), size), q, scale: j.slice(7, 10), lossy: j[10] };
   });
+  state.sheets.turn = turn;
+  if (data.extras.wyrm) layWyrm(data, pose, joints, turn, cam, state.sheets);          // (its head and its tail's end depend on the heading)
   const camF = cam.f, camU = cam.u;
   const gR = norm([cam.r[0], cam.r[1], 0]), gU = norm([cam.u[0], cam.u[1], 0]);
   const uprightLength = Math.sqrt(Math.max(1e-4, 1 - camF[2] * camF[2]));
@@ -299,6 +302,7 @@ export function resolve(data, pose, yaw, cam, state) {
 
   if (data.extras.tiles) quads.push(...drawTiles(data, pose, turn, cam, state.tiles, state.order));
   if (data.extras.stems) quads.push(...drawStems(data, pose, joints, cam, state.stems, state.order, state.far));
+  if (data.extras.sheets) quads.push(...drawSheets(data, pose, joints, cam, state.sheets, quads, state.order, (i, all) => { const set = pictures(data, data.parts[i], state.variant).sprites; return all ? set : set[0]; }));
   quads.sort((a, b) => a.order - b.order || dot(b.pos, camF) - dot(a.pos, camF));
   return quads;
 }
@@ -347,4 +351,5 @@ export function advance(data, pose, state, dt) {
     if (ball.tumble && pose.state === ball.tumble && joint && Math.abs(joint[2]) > ball.radius + 0.3) state.ballTurns += ball.revSpeed * dt;
   }
   if (data.extras.tiles) advanceTiles(data, pose, state.tiles, dt, state.yaw);
+  if (data.extras.wyrm) advanceWyrm(data, pose, state.sheets, dt);
 }
