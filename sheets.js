@@ -1,8 +1,8 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=872e1e5c93';
-import { bearings } from './stems.js?v=872e1e5c93';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=817c2bd2cd';
+import { bearings } from './stems.js?v=817c2bd2cd';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
 const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
@@ -18,7 +18,7 @@ function slerp(a, b, t) {
 // ---------------------------------------------------------------- the wyrm's line (RigWyrm.cs); in its own space: x forward, y left, z up
 
 export const Length = 5.194, Radius = (Length + 0.16) / TAU, Steps = 48;
-const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Fine = 241, Swing = 0.9, Foot = 2.25, Up = [0, 0, 1];
+const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Fine = 241, Up = [0, 0, 1];
 const even = through => {
   const Many = 3000, line = [], run = [0], n = through.length;
   for (let i = 0; i <= Many; i++) {
@@ -33,38 +33,62 @@ const even = through => {
   return out;
 };
 const on = (line, s) => { const f = clamp(s / Length, 0, 1) * (Fine - 1), i = min(Fine - 2, Math.floor(f)); return mix(line[i], line[i + 1], f - i); };
-let rest, stand, wound;
-const near = d => atan2(sin(d), cos(d));
+let rest, stand;
 function lines() {
-  rest ??= even([[0.72, 0, 1.80], [0.46, 0, 1.74], [0.28, 0.16, 1.40], [-0.02, 0.20, 1.06], [-0.34, -0.04, 1.02], [-0.64, -0.26, 1.28], [-0.94, -0.12, 1.52], [-1.20, 0.20, 1.34], [-1.48, 0.24, 1.02], [-1.78, 0.02, 1.04],
-    [-2.06, -0.24, 1.26], [-2.36, -0.16, 1.46], [-2.60, 0.08, 1.34], [-2.82, 0.14, 1.20]]);
-  stand ??= even([[0.36, 0, 1.98], [0.13, 0, 1.99], [-0.08, 0.01, 1.80], [-0.17, 0.01, 1.46], [-0.17, 0, 1.10], [-0.10, -0.02, 0.74], [-0.03, -0.06, 0.42], [-0.10, -0.06, 0.18], [-0.27, 0.05, 0.11], [-0.38, 0.25, 0.10], [-0.38, 0.48, 0.10],
-    [-0.25, 0.69, 0.10], [-0.02, 0.80, 0.10], [0.24, 0.79, 0.10], [0.49, 0.66, 0.10], [0.68, 0.43, 0.10], [0.77, 0.14, 0.10], [0.77, -0.17, 0.11], [0.67, -0.46, 0.14], [0.48, -0.70, 0.20], [0.25, -0.85, 0.29]]);
-}
-/** How far the coil has wound round (radians) at each piece of the standing line: none on the trunk. */
-function winding() {
-  const out = [], piece = Length / Steps; let was = PI;
-  for (let i = 0; i < Steps; i++) { const s = (i + 0.5) * piece, d = sub(on(stand, s + 0.05), on(stand, s - 0.05)); if (s > Foot) was += near(atan2(d[1], d[0]) - was); out.push(was - PI); }
-  return out;
+  rest ??= even([[0.72, 0, 1.80], [0.46, 0, 1.74], [0.28, -0.16, 1.40], [-0.02, -0.20, 1.06], [-0.34, 0.04, 1.02], [-0.64, 0.26, 1.28], [-0.94, 0.12, 1.52], [-1.20, -0.20, 1.34], [-1.48, -0.24, 1.02], [-1.78, -0.02, 1.04],
+    [-2.06, 0.24, 1.26], [-2.36, 0.16, 1.46], [-2.60, -0.08, 1.34], [-2.82, -0.14, 1.20]]);
+  stand ??= even([[0.36, 0, 1.98], [0.13, 0, 1.99], [-0.08, -0.01, 1.80], [-0.17, -0.01, 1.46], [-0.17, 0, 1.10], [-0.10, 0.02, 0.74], [-0.03, 0.06, 0.42], [-0.10, 0.06, 0.18], [-0.27, -0.05, 0.11], [-0.38, -0.25, 0.10], [-0.38, -0.48, 0.10],
+    [-0.25, -0.69, 0.10], [-0.02, -0.80, 0.10], [0.24, -0.79, 0.10], [0.49, -0.66, 0.10], [0.68, -0.43, 0.10], [0.77, -0.14, 0.10], [0.77, 0.17, 0.11], [0.67, 0.46, 0.14], [0.48, 0.70, 0.20], [0.25, 0.85, 0.29]]);
 }
 const stood = (s, phase) => {          // it bobs, and a slow wave runs out along the free end of its tail
   const q = on(stand, s), h = clamp((q[2] - 0.12) / 1.9, 0, 1), tail = ease((s - 3.3) / 1.9);
-  return add(q, [-0.05 * h * sin(phase - 0.6) + 0.20 * tail * sin(phase - 2.6), 0.03 * h * sin(phase - 1.2) + 0.26 * tail * sin(phase - 1.6), 0.07 * h * sin(phase) + tail * (0.10 + 0.15 * sin(phase - 2))]);
+  return add(q, [-0.05 * h * sin(phase - 0.6) + 0.20 * tail * sin(phase - 2.6), -0.03 * h * sin(phase - 1.2) - 0.26 * tail * sin(phase - 1.6), 0.07 * h * sin(phase) + tail * (0.10 + 0.15 * sin(phase - 2))]);
 };
 
-/** From swimming to standing (w 0..1). turn: how much further round the swimming line points here than the standing one. Turned that way, it always winds up and unwinds the same way round. */
-function unwind(da, db, w, turn) { const r = (v, t) => [v[0] * cos(t) - v[1] * sin(t), v[0] * sin(t) + v[1] * cos(t), v[2]]; return slerp(r(da, -turn * w), r(db, turn * (1 - w)), w); }
-
 /**
- * The tail's jab, which way the line runs at s: back from the neck, round a hairpin on its left, and forward past its head.
- * out: 0 drawn back .. 1 thrust out; the line runs through the hairpin, so what is behind it gets shorter and what is in front longer.
+ * Its two jabs and the whip, pose by pose (RigWyrm.Lashes). A pose: when (seconds), where the neck is, and ten directions, each as degrees to its left and up:
+ * the way it looks, its crown, and the way the body runs toward the tail at the places of LashAt (shares of its length).
  */
-function jabs(s, out) {
-  const c = ease((s - lerp(2.45, 0.50, out)) / 1.45), t = PI - (PI + 0.16) * c, tilt = lerp(0.20, lerp(-0.16, -0.30, out), c);
-  return [cos(t) * cos(tilt), sin(t) * cos(tilt), sin(tilt)];
+const LashAt = [0.03, 0.14, 0.27, 0.40, 0.53, 0.66, 0.80, 0.95], Lashes = [
+  [0.1, 0.1, 0, 1.8, 0, 0, -110, 90, 180, -30, -150, -80, 50, -70, -130, -30, -50, 0, 10, 10, 70, 0, 120, 0],
+  [0.2, 0.1, 0, 1.9, 10, 0, 160, 90, -170, -20, -160, -60, 110, -70, -150, -80, -60, 0, -20, 10, 50, 0, 100, 0],
+  [0.28, 0.1, 0, 2, 10, 10, 150, 80, -160, -10, -150, -30, -180, -40, 150, -50, 60, -50, -20, -20, -40, 0, 0, 0],
+  [0.35, -0.1, -0.1, 2.1, 20, 10, 150, 70, -160, 10, -150, -10, -160, -10, 180, 10, 130, -10, 80, -40, -10, -50, -20, -30],
+  [0.42, -0.3, -0.3, 2.1, 30, 20, 180, 70, -150, 20, -160, 10, -170, 0, 160, -10, 140, 0, 40, -20, -30, -30, -20, -30],
+  [0.48, -0.4, -0.6, 2.2, 20, 10, 180, 80, -160, 20, -180, 20, 170, -20, 160, -40, 150, 30, 60, 50, 0, -20, 0, -30],
+  [0.53, -0.4, -0.7, 2.2, 10, -10, 10, 80, -160, 30, 180, 30, 160, -10, 130, -10, 30, 30, 10, -20, 0, -30, -10, -30],
+  [0.58, -0.5, -0.7, 2.2, 10, -10, 0, 80, -170, 30, 180, 30, 150, 0, 40, -30, 10, -30, 10, -20, 0, -20, -10, -20],
+  [0.65, -0.5, -0.7, 2.2, 10, -20, 0, 70, -170, 30, 180, 30, 140, 0, 30, -30, 0, -30, 0, -30, 0, -40, 10, -40],
+  [0.72, -0.5, -0.7, 2.2, 10, -20, 0, 70, -170, 30, 180, 30, 140, 0, 30, -30, 10, -30, 10, -20, 0, -20, -10, -20],
+  [0.8, -0.5, -0.8, 2, 10, -40, 10, 50, -170, 40, 180, 30, 170, 10, 140, 0, 30, -20, 10, -30, 0, -30, 0, -30],
+  [0.87, -0.6, -0.8, 1.2, 30, -60, 20, 30, -170, 60, -180, 50, -180, 30, 180, 30, 150, 30, 100, 0, 10, -30, 0, -40],
+  [0.95, -0.1, -0.9, 0.4, 30, -20, 80, 60, -180, 40, -180, 50, 180, 50, 180, 40, -170, 40, 170, 40, 90, 20, 30, -30],
+  [1.03, 0.5, -0.1, 0.6, 70, 10, 170, 40, -140, 0, -150, 10, -160, 30, -150, 40, -160, 50, -170, 40, 140, 40, 80, 30],
+  [1.1, -0.4, 0.8, 1.1, 140, 20, -130, 20, -70, -20, -80, -10, -90, -10, -130, 20, -160, 40, 180, 40, 160, 40, 140, 40],
+  [1.17, -1.8, 0.7, 1.5, -150, 20, -60, 10, 0, -20, -10, -20, -30, -20, -60, -10, -110, 10, -150, 20, -180, 30, 160, 30],
+  [1.24, -2.3, 0.2, 1.9, -90, 10, 0, 0, 70, -20, 50, -20, 30, -20, 0, -20, -30, -20, -30, -10, -40, -10, -40, -10],
+  [1.3, -2, -0.1, 1.9, -60, 0, 30, 10, 100, -10, 90, -10, 70, -10, 30, -20, 10, -20, -10, -20, -20, -30, -30, -10],
+  [1.36, -1.6, -0.2, 1.7, -30, 0, 60, 40, 130, 0, 120, 0, 110, 0, 110, -10, 90, -20, 70, -30, 20, -40, 0, -30],
+  [1.41, -1.3, -0.2, 1.5, -10, -10, 60, 60, 150, 10, 140, 10, 160, 10, 170, 0, 140, -10, 100, -20, 50, -10, 30, 0],
+  [1.46, -1.1, -0.2, 1.5, 0, 0, 40, 80, 160, 0, 150, 10, 130, 10, 170, -10, -140, -20, -130, -20, 130, 10, 60, 20],
+  [1.52, -0.8, -0.1, 1.7, 0, 0, -100, 90, 170, -10, 160, -10, 160, 0, 140, -10, -130, -30, -80, -20, -100, -10, -170, 10],
+  [1.6, -0.5, 0, 1.9, 0, 10, -150, 80, -180, -40, 170, -40, -180, -30, -160, -40, -80, -30, -30, -20, -80, 0, -140, 20],
+  [1.68, -0.3, 0, 1.9, 0, 0, -70, 80, -180, -50, -180, -60, -160, -50, -110, -40, -80, -20, -50, -10, -30, 0, -20, 10],
+  [1.76, 0, 0, 1.9, 0, -10, -40, 80, 180, -40, -160, -70, -130, -70, -100, -30, -60, -10, -30, 0, 0, 10, 40, 20],
+  [1.85, 0.1, 0, 1.8, 0, 0, -50, 90, 180, -40, -140, -80, -40, -80, -130, -30, -50, -10, 0, 10, 50, 20, 90, 10]];
+const turns = Lashes.map(r => [...Array(10)].map((_, k) => { const b = r[4 + 2 * k] * RAD, t = r[5 + 2 * k] * RAD; return [cos(b) * cos(t), sin(b) * cos(t), sin(t)]; }));
+/** A smooth way through values at uneven steps (Catmull-Rom). at(i): where step i is; v(i): its value. */
+function through(x, count, at, v) {
+  let i = 0;
+  while (i < count - 2 && at(i + 1) <= x) i++;
+  const h = at(i + 1) - at(i), u = clamp((x - at(i)) / h, 0, 1), a = v(i), b = v(i + 1), way = k => mul(sub(v(k + 1), v(k)), 1 / (at(k + 1) - at(k)));
+  const m = way(i), m0 = i ? mul(add(mul(way(i - 1), h), mul(m, at(i) - at(i - 1))), 1 / (at(i + 1) - at(i - 1))) : m, m1 = i + 2 < count ? mul(add(mul(m, at(i + 2) - at(i + 1)), mul(way(i + 1), h)), 1 / (at(i + 2) - at(i))) : m;
+  const u2 = u * u, u3 = u2 * u;
+  return sum(mul(a, 2 * u3 - 3 * u2 + 1), mul(m0, (u3 - 2 * u2 + u) * h), mul(b, 3 * u2 - 2 * u3), mul(m1, (u3 - u2) * h));
 }
+const lashed = (t, v) => through(t, Lashes.length, i => Lashes[i][0], v);
 
-/** Its sway goes on by itself (RigWyrm's _phase). */
+/** Its sway goes on by itself/** Its sway goes on by itself (RigWyrm's _phase). */
 export function advanceWyrm(data, pose, state, dt) {
   const coil = pose.joints[data.extras.wyrm.coil];
   state.phase = (state.phase + dt * TAU * lerp(0.9, 0.5, ease(coil[0]))) % (20 * PI);
@@ -75,7 +99,7 @@ export function advanceWyrm(data, pose, state, dt) {
  * joints: posed and turned to the heading, changed here. turn: the heading as a quaternion.
  */
 export function layWyrm(data, pose, joints, turn, cam, state) {
-  lines(); wound ??= winding();
+  lines();
   const x = data.extras.wyrm, size = data.scale, ctl = pose.joints[x.coil], trail = pose.joints[x.trail], headAt = joints[x.head];
   const back = [-turn[0], -turn[1], -turn[2], turn[3]], flip = v => [v[0], v[1], -v[2]];
   const own = v => flip(qrot(back, v)), way = v => qrot(turn, flip(v)), world = p => mul(way(p), size);
@@ -94,41 +118,42 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
     const looks = sub(put(norm(add(mul(ahead, 1 - tip), mul(Up, tip)))), c), top = flatTo(sub(put(sub(mul(Up, 1 - tip), mul(outward, tip))), c), looks);
     at = mix(at, where, hold); fore = slerp(fore, looks, hold); crown = slerp(crown, top, hold);
   }
+  // the jabs and the whip: how much of it, and when in it (kept apart, so that changing over from another clip never runs through them)
+  const lash = x.lash >= 0 ? pose.joints[x.lash] : [0, 0, 0], when = lash[0] > 1e-4 ? lash[1] / lash[0] : 0, lashes = lash[0] > 1e-4 ? clamp(lash[0], 0, 1) * ease((when - 0.08) / 0.16) * (1 - ease((when - 1.70) / 0.25)) * m : 0;
+  let runs = null;
+  if (lashes > 0) {
+    const looks = norm(lashed(when, i => turns[i][0])), top = flatTo(lashed(when, i => turns[i][1]), looks), neck = add(lashed(when, i => Lashes[i].slice(1, 4)), [0.22, 0, 0.22]);
+    at = mix(at, sum(neck, mul(looks, 0.16), mul(top, 0.02)), lashes); fore = slerp(fore, looks, lashes); crown = slerp(crown, top, lashes);
+    runs = LashAt.map((_, k) => norm(lashed(when, i => turns[i][k + 2])));
+  }
   crown = flatTo(crown, fore);
-  let left = cross(crown, fore);
+  const left = cross(crown, fore);
 
   const piece = Length / Steps, a = [], b = [], p = [];
   for (let i = 0; i <= Steps; i++) {
     const s = i * piece, d = go - s, q = TAU * 2 * s / Length - phase;
-    if (d <= 0) { const e = 0.085 * min(1, s / 0.8); a.push(put(add(sub(sub(on(rest, -d), [Back, 0, Lower]), Mid), [0, e * sin(q), e * cos(q)]))); }
+    if (d <= 0) { const e = 0.085 * min(1, s / 0.8); a.push(put(add(sub(sub(on(rest, -d), [Back, 0, Lower]), Mid), [0, -e * sin(q), e * cos(q)]))); }
     else { const t = d / Radius, w = 0.028 * min(1, d / 0.6) * min(1, s / 0.5), q5 = TAU * 5 * s / Length - phase; a.push(put(add(mul([sin(t), cos(t), 0], Radius + w * sin(q5)), [0, 0, w * cos(q5)]))); }
     b.push(stood(s, phase));
   }
   p.push(sub(sub(at, mul(fore, 0.16)), mul(crown, 0.02)));
-  const sp = x.spin >= 0 ? pose.joints[x.spin] : [0, 0, 0], curl = -sp[2] * 100 * RAD, taut = ease(abs(sp[2]) / 0.6), turned = atan2(sp[1], 1 + sp[0]);
-  const trails = away * (1 - ease(u / 0.3)), lash = x.lash >= 0 ? pose.joints[x.lash] : [0, 0, 0], jab = ease(lash[0]) * m;
+  const trails = away * (1 - ease(u / 0.3));
   for (let i = 0; i < Steps; i++) {
     let da = sub(a[i + 1], a[i]), db = sub(b[i + 1], b[i]);
     const s = (i + 0.5) * piece;
-    if (taut) da = slerp(da, [-1, 0, -0.14], taut);          // thrown round, it is pulled straight, and bends only by how far its tail is behind
-    if (trails || curl) { const t = trails * ease(s / 0.9) + curl * s / Length; da = [da[0] * cos(t) - da[1] * sin(t), da[0] * sin(t) + da[1] * cos(t), da[2]]; }
+    if (trails) { const t = trails * ease(s / 0.9); da = [da[0] * cos(t) - da[1] * sin(t), da[0] * sin(t) + da[1] * cos(t), da[2]]; }
     const lies = fall * (1 - ease((s - Reared + 0.4) / 0.8));
     if (lies > 0) db = slerp(db, [-0.95, 0.30 * cos(2.6 * s), 0], lies);
-    let to = m <= 0 ? norm(da) : m >= 1 ? norm(db) : (sp[2] > 0 ? unwind(da, db, m, curl * s / Length - wound[i]) : slerp(da, db, m));
-    if (jab > 0) to = slerp(to, jabs(s, lash[1]), jab);
+    let to = m <= 0 ? norm(da) : m >= 1 ? norm(db) : slerp(da, db, m);
+    if (runs) to = slerp(to, through(s / Length, LashAt.length, k => LashAt[k], k => runs[k]), lashes);
     p.push(add(p[i], mul(to, piece)));
   }
   if (m > 0) {
-    const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m * (1 - jab));          // (jabbing, all of it is off the ground)
+    const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m * (1 - lashes));
     for (let i = 1; i <= Steps; i++) p[i] = add(p[i], mul(off, ease(i / foot)));
   }
   for (let i = 1; i <= Steps; i++) p[i][2] = max(p[i][2], lerp(0.14, 0.06, i / Steps));
 
-  if (sp[0] || sp[1]) {          // thrown round: everything turns about its middle
-    const c1 = cos(turned), s1 = sin(turned), back1 = Swing * taut * (1 - c1) / 2, r = v => [v[0] * c1 - v[1] * s1, v[0] * s1 + v[1] * c1, v[2]], put1 = v => sub(r(v), [back1, 0, 0]);
-    for (let i = 0; i <= Steps; i++) p[i] = put1(p[i]);
-    at = put1(at); fore = r(fore); crown = r(crown); left = r(left);
-  }
   const point = share => { const f = clamp(share, 0, 1) * Steps, i = min(Steps - 1, Math.floor(f)); return mix(p[i], p[i + 1], f - i); };
   const along = share => norm(sub(point(share + 0.02), point(share - 0.02)));
   Object.assign(state, { line: p, standing: m, round: u, middle: c, face: Z, point, along, world, way });
