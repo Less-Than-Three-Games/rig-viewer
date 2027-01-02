@@ -1,8 +1,8 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=453a8d0032';
-import { bearings } from './stems.js?v=453a8d0032';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=872e1e5c93';
+import { bearings } from './stems.js?v=872e1e5c93';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
 const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
@@ -18,7 +18,7 @@ function slerp(a, b, t) {
 // ---------------------------------------------------------------- the wyrm's line (RigWyrm.cs); in its own space: x forward, y left, z up
 
 export const Length = 5.194, Radius = (Length + 0.16) / TAU, Steps = 48;
-const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Tail = 2.2, Fine = 241, Swing = 0.9, Foot = 2.25, Up = [0, 0, 1];
+const Shut = 1.25, Back = 0.44, Lower = 0.35, Mid = [0.72 - Back, -Radius, 1.80 - Lower], Centre = [0, 0, 1.62], Reared = 1.95, Fine = 241, Swing = 0.9, Foot = 2.25, Up = [0, 0, 1];
 const even = through => {
   const Many = 3000, line = [], run = [0], n = through.length;
   for (let i = 0; i <= Many; i++) {
@@ -54,6 +54,15 @@ const stood = (s, phase) => {          // it bobs, and a slow wave runs out alon
 
 /** From swimming to standing (w 0..1). turn: how much further round the swimming line points here than the standing one. Turned that way, it always winds up and unwinds the same way round. */
 function unwind(da, db, w, turn) { const r = (v, t) => [v[0] * cos(t) - v[1] * sin(t), v[0] * sin(t) + v[1] * cos(t), v[2]]; return slerp(r(da, -turn * w), r(db, turn * (1 - w)), w); }
+
+/**
+ * The tail's jab, which way the line runs at s: back from the neck, round a hairpin on its left, and forward past its head.
+ * out: 0 drawn back .. 1 thrust out; the line runs through the hairpin, so what is behind it gets shorter and what is in front longer.
+ */
+function jabs(s, out) {
+  const c = ease((s - lerp(2.45, 0.50, out)) / 1.45), t = PI - (PI + 0.16) * c, tilt = lerp(0.20, lerp(-0.16, -0.30, out), c);
+  return [cos(t) * cos(tilt), sin(t) * cos(tilt), sin(tilt)];
+}
 
 /** Its sway goes on by itself (RigWyrm's _phase). */
 export function advanceWyrm(data, pose, state, dt) {
@@ -97,7 +106,7 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
   }
   p.push(sub(sub(at, mul(fore, 0.16)), mul(crown, 0.02)));
   const sp = x.spin >= 0 ? pose.joints[x.spin] : [0, 0, 0], curl = -sp[2] * 100 * RAD, taut = ease(abs(sp[2]) / 0.6), turned = atan2(sp[1], 1 + sp[0]);
-  const trails = away * (1 - ease(u / 0.3));
+  const trails = away * (1 - ease(u / 0.3)), lash = x.lash >= 0 ? pose.joints[x.lash] : [0, 0, 0], jab = ease(lash[0]) * m;
   for (let i = 0; i < Steps; i++) {
     let da = sub(a[i + 1], a[i]), db = sub(b[i + 1], b[i]);
     const s = (i + 0.5) * piece;
@@ -105,22 +114,13 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
     if (trails || curl) { const t = trails * ease(s / 0.9) + curl * s / Length; da = [da[0] * cos(t) - da[1] * sin(t), da[0] * sin(t) + da[1] * cos(t), da[2]]; }
     const lies = fall * (1 - ease((s - Reared + 0.4) / 0.8));
     if (lies > 0) db = slerp(db, [-0.95, 0.30 * cos(2.6 * s), 0], lies);
-    p.push(add(p[i], mul(m <= 0 ? norm(da) : m >= 1 ? norm(db) : (sp[2] > 0 ? unwind(da, db, m, curl * s / Length - wound[i]) : slerp(da, db, m)), piece)));
+    let to = m <= 0 ? norm(da) : m >= 1 ? norm(db) : (sp[2] > 0 ? unwind(da, db, m, curl * s / Length - wound[i]) : slerp(da, db, m));
+    if (jab > 0) to = slerp(to, jabs(s, lash[1]), jab);
+    p.push(add(p[i], mul(to, piece)));
   }
   if (m > 0) {
-    const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m);
+    const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m * (1 - jab));          // (jabbing, all of it is off the ground)
     for (let i = 1; i <= Steps; i++) p[i] = add(p[i], mul(off, ease(i / foot)));
-  }
-  const lash = x.lash >= 0 ? pose.joints[x.lash] : [0, 0, 0], loose = ease(lash[0]) * m;
-  if (loose > 0) for (let i = 1; i <= Steps; i++) p[i][0] += 0.4 * loose * ease(i / Math.round(Reared / piece));          // the coil slides forward with it
-  if (loose > 0) {          // the tail comes out of the coil
-    const from = Math.round((Length - Tail) / piece), aim = lash[1] * 100 * RAD, climb = (-lash[2] - p[from][2]) / (Tail - 0.3), was = p.map(v => [...v]);
-    for (let i = from, round = 0; i < Steps; i++) {
-      const old = norm(sub(was[i + 1], was[i])), t = ease((i - from + 0.5) * piece / 0.6), now = atan2(old[1], old[0]);
-      round = i === from ? now : round + near(now - round);
-      const to = lerp(round, aim, t);
-      p[i + 1] = add(p[i], mul(slerp(old, [cos(to), sin(to), climb * t], loose), piece));
-    }
   }
   for (let i = 1; i <= Steps; i++) p[i][2] = max(p[i][2], lerp(0.14, 0.06, i / Steps));
 

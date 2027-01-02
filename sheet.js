@@ -3,8 +3,8 @@
 // before, listed as "earlier" in the layout: rows are only ever added at the bottom, and the missing boxes count as empty), an empty box keeps its sprite,
 // each box is shrunk to the sprite's size weighting colour by alpha.
 
-import { openPng } from './png.js?v=453a8d0032';
-import { hideCovered } from './hidden.js?v=453a8d0032';
+import { openPng } from './png.js?v=872e1e5c93';
+import { hideCovered } from './hidden.js?v=872e1e5c93';
 
 const BITMAP = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 
