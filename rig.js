@@ -1,9 +1,9 @@
 // The game's rig, in the browser: a port of Scripts/Rig/CreatureRig.cs (Resolve) over poses baked by
 // Tests/RigViewerExport.cs. Same axes as Unity: X and Y are the ground, up is -Z. When CreatureRig changes,
 // change this to match and run the self-check (index.html?check).
-import { tileState, advanceTiles, drawTiles } from './tiles.js?v=817c2bd2cd';
-import { drawStems } from './stems.js?v=817c2bd2cd';
-import { layWyrm, drawSheets, advanceWyrm } from './sheets.js?v=817c2bd2cd';
+import { tileState, advanceTiles, drawTiles } from './tiles.js?v=c9ac133992';
+import { drawStems } from './stems.js?v=c9ac133992';
+import { layWyrm, drawSheets, advanceWyrm } from './sheets.js?v=c9ac133992';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

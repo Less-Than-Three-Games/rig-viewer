@@ -1,6 +1,6 @@
 // Draws the quads of rig.js with WebGL, the way the game's rig shaders do (Shaders/RigSwatch*.shader),
 // lit by one even white light. Gamma colour space, as the project is.
-import { dot, add, mul } from './rig.js?v=817c2bd2cd';
+import { dot, add, mul } from './rig.js?v=c9ac133992';
 
 const DEPTH_RANGE = 4;          // Settings/RigSwatchDepth.mat
 const FAR = 50;                 // the depth buffer covers this far either side of the creature's feet
