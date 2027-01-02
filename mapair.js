@@ -2,7 +2,7 @@
 // dig sites, small lights, and each area's colours. Ports of Scripts/World/{WorldShadows,WorldAir,PlanetWeather,WorldEffect,
 // DigGlow,PadBeam,AreaAmbience}.cs and Shaders/{CastShadow,Air}.shader: change them together. The colours (AreaMood) are
 // copied by water.py. Only drawn when the page asks for it; without it mapdraw.js draws the plain map.
-import { HEAD, FLOATS } from './mapdraw.js?v=0f726f7e92';
+import { HEAD, FLOATS } from './mapdraw.js?v=eac5f14ab9';
 
 const SHADOW_VERT = HEAD + `
 in vec4 aAt; in vec3 aUv; in vec4 aRect; uniform vec4 uView; uniform vec2 uSun; out vec3 vUv; flat out vec4 vRect;      // aAt: on the ground as seen, how high above it

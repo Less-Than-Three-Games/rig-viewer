@@ -1,8 +1,8 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=0f726f7e92';
-import { bearings } from './stems.js?v=0f726f7e92';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=eac5f14ab9';
+import { bearings } from './stems.js?v=eac5f14ab9';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
 const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
@@ -274,8 +274,8 @@ export function drawSheets(data, pose, joints, cam, state, quads, orders, drawnN
     if (C > 0) for (const [a, r0, r1] of HeadFront) hull(pics[0], 1, 32, (j, i) => { const r = r0 + (r1 - r0) * j, p = i * PI; return [...add(at, mul(sum(mul(fore, a), mul(left, r * sin(p)), mul(up, r * cos(p))), px)), ...uv(pics[0], r * sin(p), r * cos(p))]; });
     else for (const [a, r0, r1, turn] of HeadBack) hull(pics[5], 1, 32, (j, i) => { const r = r0 + (r1 - r0) * j, p = i * PI; return [...spot(a, r, p), ...uv(pics[5], r * sin(p * turn), a * sin(BackAt) - r * cos(p * turn) * cos(BackAt))]; });
     quads.splice(quads.indexOf(head), 1);
-    if (faceQuad && C > 0.03) {
-      const middle = sub(add(at, mul(fore, data.extras.sheets.faceOut * size)), mul(cam.f, 0.012 * size));
+    if (faceQuad && C > 0.1045) {
+      const middle = sub(add(at, mul(fore, data.extras.sheets.faceOut * size)), mul(cam.f, 0.02 * size));
       sheet(face, faceQuad.sprite, (x, y) => add(middle, mul(add(mul(left, x), mul(up, y)), size)), middle);
       out[out.length - 1].alpha = faceQuad.alpha;
     }
