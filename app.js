@@ -1,8 +1,8 @@
-import { camera, poseAt, resolve, advance, makeState, toPaint, add, mul, sub, dot } from './rig.js?v=7a8c6b68e4';
-import { Renderer } from './render.js?v=7a8c6b68e4';
-import { cutSheet, partImage, canvasFor } from './sheet.js?v=7a8c6b68e4';
-import { addShapes, fillShapes, progress, widerDepth } from './shapes.js?v=7a8c6b68e4';
-import * as store from './store.js?v=7a8c6b68e4';
+import { camera, poseAt, resolve, advance, makeState, toPaint, add, mul, sub, dot } from './rig.js?v=848bfeddaf';
+import { Renderer } from './render.js?v=848bfeddaf';
+import { cutSheet, partImage, canvasFor } from './sheet.js?v=848bfeddaf';
+import { addShapes, fillShapes, progress, widerDepth } from './shapes.js?v=848bfeddaf';
+import * as store from './store.js?v=848bfeddaf';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('view');
@@ -102,6 +102,7 @@ async function choose(name) {
   const sheet = data.sheet ? await json(base + 'layout.json') : null;
   if (ticket !== loading) return;
   addShapes(data, sheet);
+  joinRises(data);
   next.sprites.push(...data.sprites.slice(next.sprites.length).map(s => ({ ...s, tex: null, depth: null, image: null, placeholder: null, placeholderImage: null })));
   freeArt();
   art = next; app.data = data; layout = sheet; app.swatch = null; app.flash = -1;
@@ -184,6 +185,22 @@ function shapes(data) {
     groups.push(group);
   }
   return groups.filter(g => data.parts.some(p => g.sets.has(p.set) || g.sets.has(p.twinName) || g.sets.has(p.outerName)));      // add-ons (RigStuds) are not drawn here yet: no menu for them
+}
+
+/** The human's roll ends down in a crouch and the game goes straight on into a clip of getting up: XUp to a stand, XRun into the run. Shown here as he does them, in one. */
+function joinRises(data) {
+  const by = Object.fromEntries(data.clips.map(c => [c.state, c])), gone = new Set();
+  const join = (a, b, state) => {
+    const at = (track, n) => track.length === 1 ? Array(n).fill(track[0]) : track;
+    const both = k => a[k].map((t, i) => t.length === 1 && b[k][i].length === 1 && JSON.stringify(t) === JSON.stringify(b[k][i]) ? t : [...at(t, a.frames), ...at(b[k][i], b.frames).slice(1)]);
+    return { ...a, state, length: a.length + b.length, frames: a.frames + b.frames - 1, joints: both('joints'), parts: both('parts'), spin: both('spin') };
+  };
+  data.clips = data.clips.map(c => {
+    const from = by[c.state.replace(/Run$/, '')];
+    if (c.state.endsWith('Run') && from && from !== c && by[from.state + 'Up']) return join(from, c, c.state);
+    if (by[c.state + 'Up'] && by[c.state + 'Run']) { gone.add(c.state + 'Up'); return join(c, by[c.state + 'Up'], c.state); }
+    return c;
+  }).filter(c => !gone.has(c.state));
 }
 
 function setClip(name) {
@@ -516,7 +533,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const first = names.includes(params.get('c')) ? params.get('c') : names.includes('Spintop') ? 'Spintop' : names[0];
   $('creature').value = first;
-  if (params.has('check')) { (await import('./check.js?v=7a8c6b68e4')).run(renderer, app.index); return; }
+  if (params.has('check')) { (await import('./check.js?v=848bfeddaf')).run(renderer, app.index); return; }
   setYaw(params.has('yaw') ? +params.get('yaw') : -135);
   requestAnimationFrame(frame);
   await choose(first);
