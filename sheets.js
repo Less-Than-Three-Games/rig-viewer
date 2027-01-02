@@ -1,8 +1,8 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=848bfeddaf';
-import { bearings } from './stems.js?v=848bfeddaf';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=0f726f7e92';
+import { bearings } from './stems.js?v=0f726f7e92';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
 const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
@@ -195,7 +195,9 @@ function quaternion(x, y, z) {
 
 // ---------------------------------------------------------------- sheets (RigSheets.cs)
 
-const Between = [16, 41, 71, 109, 139], Drawn = [0, -90, -26.57, 0, 26.57, 90];
+// The round head, in the drawing's pixels from its joint: [along, radius, along, radius] of each wall, [along, radius, radius] of what faces straight ahead, and straight back (with how far round it takes its picture from).
+const HeadWalls = [[-96, 25, -70, 44], [-69, 56, -60, 56], [-60, 54, -36, 55], [-36, 64, 5, 73], [5, 73, 31, 64], [31, 53, 37, 53]];
+const HeadFront = [[31, 53, 64], [37, 0, 53]], HeadBack = [[-36, 54, 64, 0.12], [-69, 44, 56, 0.12], [-96, 0, 25, 1]], BackAt = 150 * Math.PI / 180;          // BackAt: the angle the drawing from behind was made at
 
 /** A point of a curled sheet, and the way it faces there. */
 function pointOf(s, across, up) {
@@ -251,20 +253,32 @@ export function drawSheets(data, pose, joints, cam, state, quads, orders, drawnN
     mesh(part, sprite, verts, n, 2, orders[pod] + order);
   };
 
-  // ---- the head: which drawing, how it is turned, and the face on its screen
-  const toward = Math.acos(clamp(-dot(fore, cam.f), -1, 1)) / RAD, was = state.pod;
-  let k = 0;
-  while (k < Between.length && toward > Between[k] + (was < 0 ? 0 : was > k ? -2 : 2)) k++;
-  state.pod = k;
-  const fx = dot(fore, cam.r), fy = dot(fore, cam.u), flip = k > 1 && k < 5 && fx < 0, t = k === 0 ? 0 : atan2(fy, fx) - (flip ? 180 - Drawn[k] : Drawn[k]) * RAD, pics = drawnNow(pod, true);
-  head.sprite = pics[min(k, pics.length - 1)];
-  head.flipX = flip; head.flipY = false;
-  head.x = mul(add(mul(cam.r, cos(t)), mul(cam.u, sin(t))), size * (flip ? -1 : 1));
-  head.y = mul(sub(mul(cam.u, cos(t)), mul(cam.r, sin(t))), size);
-  if (faceQuad && toward <= 84) {
-    const middle = sub(add(at, mul(fore, data.extras.sheets.faceOut * size)), mul(cam.f, 0.10 * size));
-    sheet(face, faceQuad.sprite, (x, y) => add(middle, mul(add(mul(left, x), mul(up, y)), size)), middle);
-    out[out.length - 1].alpha = faceQuad.alpha;
+  // ---- the head: a round solid that turns (its side, front and back are drawn once each), and the face on its screen
+  if (orders[pod] > -1e9) {
+    const c = mul(cam.f, -1), C = clamp(dot(fore, c), -1, 1), S = Math.sqrt(max(0, 1 - C * C)), px = size / 288, pics = drawnNow(pod, true);
+    const near = S > 0.02 ? norm(sub(c, mul(fore, C))) : flatTo(cam.u, fore);          // round the head from the side nearest the camera
+    let over = cross(fore, near);
+    const lit = dot(over, cam.u) * 0.86 - dot(over, cam.r) * 0.5;          // the side drawing's top stays on the side the light comes from
+    if (state.pod !== 1 && state.pod !== -2) state.pod = lit < 0 ? -2 : 1;
+    if (lit * state.pod < -0.1) state.pod = state.pod === 1 ? -2 : 1;
+    if (state.pod < 0) over = mul(over, -1);
+    const uv = (sprite, x, y) => { const sp = data.sprites[sprite]; return [(sp.px + x / 288 * sp.ppu) / sp.w, 1 - (sp.py + y / 288 * sp.ppu) / sp.h]; };
+    const spot = (along, r, phi) => add(at, mul(sum(mul(fore, along), mul(near, r * cos(phi)), mul(over, r * sin(phi))), px));
+    const hull = (sprite, rows, columns, put) => { const v = []; for (let j = 0; j <= rows; j++) for (let i = 0; i <= columns; i++) v.push(put(j / rows, i / columns * 2 - 1)); mesh(pod, sprite, v, rows, columns, orders[pod]); };
+    for (const [a0, r0, a1, r1] of HeadWalls) {
+      const k = S < 1e-3 ? Math.sign((r1 - r0) * C) * 2 : (r1 - r0) / (a1 - a0) * C / S;
+      if (k >= 1) continue;          // it faces away all round
+      const reach = Math.acos(max(-1, k)), inside = 1 - 0.1 * clamp((reach / PI - 0.72) / 0.2, 0, 1);          // seen all round it has no edge: then the drawn one is left out
+      hull(pics[3], 1, 24, (j, i) => { const a = a0 + (a1 - a0) * j, r = r0 + (r1 - r0) * j, e = abs(i) > 0.99 && inside === 1 ? 2 : 0; return [...add(spot(a, r, i * reach), mul(over, e * Math.sign(i) * px)), ...uv(pics[3], a, (r * inside + e) * sin(i * PI / 2))]; });
+    }
+    if (C > 0) for (const [a, r0, r1] of HeadFront) hull(pics[0], 1, 32, (j, i) => { const r = r0 + (r1 - r0) * j, p = i * PI; return [...add(at, mul(sum(mul(fore, a), mul(left, r * sin(p)), mul(up, r * cos(p))), px)), ...uv(pics[0], r * sin(p), r * cos(p))]; });
+    else for (const [a, r0, r1, turn] of HeadBack) hull(pics[5], 1, 32, (j, i) => { const r = r0 + (r1 - r0) * j, p = i * PI; return [...spot(a, r, p), ...uv(pics[5], r * sin(p * turn), a * sin(BackAt) - r * cos(p * turn) * cos(BackAt))]; });
+    quads.splice(quads.indexOf(head), 1);
+    if (faceQuad && C > 0.03) {
+      const middle = sub(add(at, mul(fore, data.extras.sheets.faceOut * size)), mul(cam.f, 0.012 * size));
+      sheet(face, faceQuad.sprite, (x, y) => add(middle, mul(add(mul(left, x), mul(up, y)), size)), middle);
+      out[out.length - 1].alpha = faceQuad.alpha;
+    }
   }
   const around = (deg, lean) => { const a = deg * RAD, e = lean * RAD, away = add(mul(up, cos(a)), mul(left, sin(a))); return { away, grow: add(mul(away, cos(e)), mul(fore, sin(e))), face: sub(mul(fore, cos(e)), mul(away, sin(e))), right: sub(mul(left, cos(a)), mul(up, sin(a))), size }; };
   const both = (s, scale) => { lay('Petal', s, 1, scale); lay('PetalBack', s, -1, scale); };

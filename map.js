@@ -1,8 +1,8 @@
 // The map page: a whole planet from the game's camera, with the artist's sheet laid over it.
-import { MapRenderer, KINDS } from './mapdraw.js?v=848bfeddaf';
-import { MapAir, sky, BROKEN_DAY, CALM_DAY } from './mapair.js?v=848bfeddaf';
-import { cutSheet, partImage, canvasFor } from './sheet.js?v=848bfeddaf';
-import * as store from './store.js?v=848bfeddaf';
+import { MapRenderer, KINDS } from './mapdraw.js?v=0f726f7e92';
+import { MapAir, sky, BROKEN_DAY, CALM_DAY } from './mapair.js?v=0f726f7e92';
+import { cutSheet, partImage, canvasFor } from './sheet.js?v=0f726f7e92';
+import * as store from './store.js?v=0f726f7e92';
 
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('view');
 const app = { data: null, layout: null, x: 0, y: 0, scale: 40, mine: true, moving: true, time: 0, flash: -1, flashGround: -1, own: new Map(), sharp: 1, gone: new Set(), chosen: null,       // gone: the pictures that are hidden, by file

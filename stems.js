@@ -1,7 +1,7 @@
 // The flytrap's necks and vines: drawn once, straight, and bent along a smooth line through the rig's joints.
 // A port of Scripts/Rig/RigStems.cs; when that changes, change this to match and run the self-check (index.html?check&c=Flytrap).
 // Left out: the cracks where a vine digs in.
-import { add, sub, mul, dot, len, norm, qrot } from './rig.js?v=848bfeddaf';
+import { add, sub, mul, dot, len, norm, qrot } from './rig.js?v=0f726f7e92';
 
 const Steps = 24, PieceSteps = 24, Over = 0.03;
 const { sin, cos, atan2, floor, max, min, abs, PI } = Math;
