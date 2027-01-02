@@ -1,8 +1,8 @@
 // The flower robots: petals, leaves and a face drawn once, flat, and bent in 3D; and the evolution's long body laid along a line.
 // A port of Scripts/Rig/RigSheets.cs, RigPetals.cs (Sola), RigWyrm.cs and RigWyrmLook.cs (her evolution); when one changes, change
 // this to match and run the self-check (index.html?check&c=Sola, &c=SolaEvo).
-import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=c9ac133992';
-import { bearings } from './stems.js?v=c9ac133992';
+import { add, sub, mul, dot, cross, len, norm, qrot } from './rig.js?v=7a8c6b68e4';
+import { bearings } from './stems.js?v=7a8c6b68e4';
 
 const { sin, cos, atan2, min, max, abs, PI } = Math, TAU = 2 * PI, RAD = PI / 180;
 const Rows = 12, Columns = 6, Half = 0.004, Over = 0.03; const Margin = 60 / 288;
@@ -94,7 +94,9 @@ function through(x, count, at, v) {
 }
 const lashed = (t, v) => through(t, Lashes.length, i => Lashes[i][0], v);
 
-/** Its sway goes on by itself/** Its sway goes on by itself (RigWyrm's _phase). */
+const Tail = 2.2, near = a => a - TAU * Math.round(a / TAU);          // Tail: this much of it, from the bud, comes out of the coil to wave
+
+/** Its sway goes on by itself (RigWyrm's _phase). */
 export function advanceWyrm(data, pose, state, dt) {
   const coil = pose.joints[data.extras.wyrm.coil];
   state.phase = (state.phase + dt * TAU * lerp(0.9, 0.5, ease(coil[0]))) % (20 * PI);
@@ -157,6 +159,18 @@ export function layWyrm(data, pose, joints, turn, cam, state) {
   if (m > 0) {
     const foot = Math.round(Reared / piece), off = mul(sub(b[foot], p[foot]), m * (1 - lashes));
     for (let i = 1; i <= Steps; i++) p[i] = add(p[i], mul(off, ease(i / foot)));
+  }
+  // its tail comes out of the coil and waves: it turns level from the coil's way round to where it points, and climbs to the bud's height
+  const wave = x.wave >= 0 ? pose.joints[x.wave] : [0, 0, 0], loose = ease(wave[0]) * m;
+  if (loose > 0) {
+    for (let i = 1; i <= Steps; i++) p[i][0] += 0.4 * loose * ease(i / Math.round(Reared / piece));          // the coil slides forward with it
+    const from = Math.round((Length - Tail) / piece), aim = wave[1] * 100 * RAD, climb = (-wave[2] - p[from][2]) / (Tail - 0.3), was = p.map(v => [...v]);
+    for (let i = from, round = 0; i < Steps; i++) {
+      const old = norm(sub(was[i + 1], was[i])), t = ease((i - from + 0.5) * piece / 0.6), now = atan2(old[1], old[0]);
+      round = i === from ? now : round + near(now - round);          // (always uncoils the same way round)
+      const to = lerp(round, aim, t);
+      p[i + 1] = add(p[i], mul(slerp(old, [cos(to), sin(to), climb * t], loose), piece));
+    }
   }
   for (let i = 1; i <= Steps; i++) p[i][2] = max(p[i][2], lerp(0.14, 0.06, i / Steps));
 
